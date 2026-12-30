@@ -101,6 +101,9 @@ function dokum(v){
   else K.push({b:'Karar',tur:'yanlis',ne:kis(k.s),sec:`${y.d} ${k.birim}`,p:pay,neden:k.no})});
  return K;
 }
+// Rastlantısal bulgu geri bildirimi (puanı etkilemez)
+function rastHtml(v){const r=MUAYENE.rast(v);if(!r)return'';const g=S.ac.m.includes(r.k),ad=MUAYENE.S.find(x=>x[0]===r.k)[1];
+ return`<div class="rast"><h3>Rastlantısal bulgu</h3><p><b>${g?'Bu bulgu muayenenizde vardı.':'Bu bulgu gözden kaçtı.'}</b> ${ad}: ${r.bulgu}</p><p>${r.anlam}</p><p class="kucuk">${g?'Asıl tanıyla ilgisi yok, puanı etkilemez. Fark ettiniz mi?':'Bu sistem muayene edilmedi. Puanı etkilemez; tam sistemik muayenenin neden gerekli olduğunu gösterir.'}</p></div>`}
 const KTUR={atla:'Atlandı',gec:'Öncelik verilmedi',g:'Gereksiz',z:'Zararlı',yanlis:'Yanlış'};
 function dokumHtml(v,p){const K=dokum(v);
  if(!K.length)return'<div class="dokum"><h3>Puan dökümü</h3><p>Hiç puan kesilmedi.</p></div>';
@@ -165,7 +168,7 @@ vaka(){const v=vk(),ai=ADIM.findIndex(a=>a[0]===S.adim);
  const p=puanla(v);
  const soru=`Gastroenteroloji asistanıyım. Kurgusal eğitim vakası: ${v.yas} yaşında ${v.cins==='K'?'kadın':'erkek'}, tanı: ${v.tani}. Bu konunun yönetimini güncel kılavuzlarla, kaynak ve yıl belirterek kısaca anlat.`;
  return bas+`<h2>${v.tani}</h2><div class="sira" style="align-items:center;gap:24px"><p class="puan">${p.top}</p><p>100 üzerinden<br><b>${p.top>=85?'Çok iyi':p.top>=65?'Yeterli':'Yeniden çözün'}</b></p></div><div class="cub">${[['Öykü',p.h,15],['Muayene',p.m,15],['Tetkik',p.t,25],['Karar',p.k,45]].map(x=>`<span>${x[0]}</span><div class="olc"><i style="width:${100*x[1]/x[2]}%"></i></div><em>${x[1]}/${x[2]}</em>`).join('')}</div>
- ${dokumHtml(v,p)}${PROF?.rol==='uzman'?incKutu(v):''}<div><h3>Bu vakadan kalanlar</h3><ul>${v.ders.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>Kaynaklar</h3>${kayListe(v.kay)}</div>
+ ${dokumHtml(v,p)}${rastHtml(v)}${PROF?.rol==='uzman'?incKutu(v):''}<div><h3>Bu vakadan kalanlar</h3><ul>${v.ders.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>Kaynaklar</h3>${kayListe(v.kay)}</div>
  <div class="sira"><button class="ana" data-e="karma">Sıradaki hasta</button><button data-e="basla" data-i="${v.id}">Yeniden çöz</button><a class="dugme" style="text-decoration:none" rel="noopener" href="https://claude.ai/new?q=${encodeURIComponent(soru)}">Uzmana danış (Claude)</a></div>`}
 };
 function sinavDokum(s){const pay=100/s.q.length,l=s.q.map(([id,ki],n)=>{const v=VAKA.find(x=>x.id===id),k=v.k[ki],y=s.y[n];if(!y||y.ok)return'';

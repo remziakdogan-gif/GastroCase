@@ -78,19 +78,38 @@ const N={
   ['Flapping tremor yok.',/ensefalopati|siroz|karaciğer yetmez|amonyak|flapping|asteriksis|konfüz|titre|üremi|diyaliz|solunum yetmez|tips|portal|varis|dekompans|takrolimus|akut karaciğer|bilin|yoğun bakım/,o=>o.bil],
   ['Kas gücü tam, odaksal bulgu yok.',/nöro|inme|parkinson|uyuş|karıncalan|güçsüz|halsiz|b12|tiamin|çift gör|wilson|felç|als |miyasten|miyopati|yutma|yutam|yoğun bakım|entüb|sarkopeni|kilo kayb|zayıfla|malnütr|porfiri|multipl|bilin|diyabet|bakır|nöbet|kas /]]
 };
+// Rastlantısal bulgular: asıl vakayla ilgisiz, puana etkisiz. Muayenede işaretsiz görünür, sonuç ekranında açıklanır.
+// Tür → [sistem, bulgu, anlamı ve sonraki adım, bu bulguyla çelişen olağan cümle]
+const RT={
+ melanom:['cilt','Sırtın sol üst bölümünde 9 mm, asimetrik, kenarı düzensiz, iki renkli pigmentli lezyon.','Melanom kuşkusu (ABCDE ölçütleri). Bekletmeden dermatolojiye yönlendirin; dermoskopi ve gerekirse eksizyonel biyopsi yapılır.'],
+ bazal:['cilt','Burun kanadında 6 mm, inci parlaklığında, üzerinde telanjiektaziler olan, ortası hafif çökük papül.','Bazal hücreli karsinom kuşkusu. Dermatolojiye yönlendirin; tanı biyopsiyle konur.'],
+ akantozis:['cilt','Ense ve koltuk altlarında kadifemsi, koyu renkli deri kalınlaşması.','Akantozis nigrikans; en sık insülin direncine eşlik eder. HbA1c ya da açlık glukozu ile metabolik risk değerlendirilir.'],
+ tiroid:['boyun','Tiroid sağ lobunda yutkunmakla hareket eden, ağrısız, yaklaşık 2 cm nodül.','Tiroid nodülü. TSH ve tiroid-boyun ultrasonu istenir; ince iğne biyopsisi kararı ultrason riskine ve boyuta göre verilir.','Tiroid büyümemiş.'],
+ ufurum:['kvs','Aort odağında karotislere yayılan 3/6 sistolik ejeksiyon üfürümü.','Aort darlığı kuşkusu. Eforla nefes darlığı, göğüs ağrısı ve bayılma sorgulanır; transtorasik ekokardiyografi istenir.','Üfürüm yok.'],
+ lokoplaki:['agiz','Dilin sol yan kenarında kazımakla çıkmayan, 1,5 cm beyaz plak.','Lökoplaki; displazi ya da erken skuamöz hücreli karsinom olabilir. KBB ya da ağız cerrahisine yönlendirin, biyopsi gerekir; tütün kullanımı sorgulanır.'],
+ prostat:['rektal','Prostat sağ lobunda 1 cm, sert, ağrısız nodül.','Prostat kanseri kuşkusu. PSA istenir ve hasta üroloji değerlendirmesine yönlendirilir; normal PSA kuşkulu nodülü dışlamaz.'],
+ testis:['uro','Sağ testiste ağrısız, sert, 1,5 cm kitle; ışık geçirmiyor.','Aksi gösterilene dek testis tümörü. İvedi skrotal ultrason, AFP, β-hCG ve LDH istenir; hasta ürolojiye yönlendirilir.'],
+ tremor:['noro','Sağ elde istirahatte belirginleşen kaba tremor; aynı kolda dişli çark rijiditesi.','Parkinsonizm kuşkusu. İlaç öyküsü gözden geçirilir, nörolojiye yönlendirilir; metoklopramid gibi dopamin antagonistlerinden kaçınılır.','Kas gücü tam, odaksal bulgu yok.'],
+ ronkus:['solunum','Ekspiryum uzamış; iki akciğerde ekspiryum sonunda yaygın ronküs.','Obstrüktif akciğer hastalığı kuşkusu. Sigara, öksürük ve nefes darlığı sorgulanır; bronkodilatörlü spirometri istenir.','Ral ve ronküs duyulmuyor.'],
+ ksantelazma:['goz','İki üst göz kapağının iç köşesinde sarı, yumuşak, hafif kabarık plaklar.','Ksantelazma. Lipid profili ve kardiyovasküler risk değerlendirilir; hastaların bir bölümünde lipidler normaldir.']
+};
+const RV={crctarama:'melanom',makrolipaz:'bazal',gerdtipik:'akantozis',mezalazintekdoz:'tiroid',divert:'tiroid',carnett:'tiroid',mikro:'ufurum',fekalinkontinans:'ufurum',kronikp:'lokoplaki',lipom:'lokoplaki',olgim:'prostat',hpylori:'testis',gilbert:'testis',kesepolip:'tremor',serozkist:'tremor',hcv:'ronkus',lpr:'ksantelazma',schatzki:'ksantelazma'};
+const rast=v=>{const x=RT[RV[v.id]];return x?{k:x[0],bulgu:x[1],anlam:x[2],cel:x[3]}:null};
 const YOK='Bu vakada bu sistem için ayrı bir bulgu kaydedilmemiş.';
 const bel=new Map();
 function plan(v){ if(bel.has(v.id))return bel.get(v.id);
- const T=metin(v),o=olc(v),es=v.m.map(x=>sis(x[0]));
+ const T=metin(v),o=olc(v),R=rast(v),es=v.m.map(x=>sis(x[0]));
  const L=S.map(([k,ad,ne])=>{
   const bul=v.m.map((x,i)=>i).filter(i=>es[i].includes(k)).map(i=>`<b>${v.m[i][0]}:</b> ${v.m[i][1]}`);
   if(k==='genel')bul.unshift(`<b>Ölçümler:</b> kan basıncı ${v.v[0]} mmHg, nabız ${v.v[1]}/dk, solunum ${v.v[4]}/dk, ateş ${String(v.v[3]).replace('.',',')} °C, SpO₂ %${v.v[2]}.`);
   let tur='vaka';
-  if(!bul.length){const n=(N[k]||[]).filter(x=>!x[1].test(T)&&!(x[2]&&x[2](o,T))).map(x=>x[0]);
+  if(!bul.length){const n=(N[k]||[]).filter(x=>!x[1].test(T)&&!(x[2]&&x[2](o,T))).map(x=>x[0]).filter(x=>!(R&&R.k===k&&R.cel===x));
    if(k==='kvs'&&(o.n>100||o.n<55))n.unshift(`Nabız ${o.n}/dk, ${o.n>100?'taşikardik':'bradikardik'}.`);
    if(k==='solunum'&&(o.r>20||o.s<92))n.unshift(`Solunum ${o.r}/dk, SpO₂ %${o.s}.`);
+   if(R&&R.k===k)n.push(R.bulgu);
    if(n.length){tur='olagan';bul.push(n.join(' '))}else{tur='yok';bul.push(YOK)}}
+  else if(R&&R.k===k)bul.push(R.bulgu);
   return{k,ad,ne,bul,tur,kilit:v.m.some((x,i)=>x[2]>0&&es[i].includes(k))}});
  const p={L,es};bel.set(v.id,p);return p}
-return{EN:5,S,sis,plan}
+return{EN:5,S,sis,plan,rast}
 })();

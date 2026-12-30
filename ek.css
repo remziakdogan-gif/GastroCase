@@ -13,3 +13,4 @@
 .liste .mu{display:flex;justify-content:space-between;align-items:center;gap:12px}.mu b{display:block}.mu small{display:block;color:var(--soft);font-weight:400;font-size:14px;line-height:1.35}.mu em{font:800 20px Gabarito,Figtree,sans-serif;color:var(--ana)}
 .mbul{border-radius:12px;padding:12px 16px;box-shadow:inset 0 0 0 2px var(--cizgi);overflow-wrap:break-word}.mbul.on{box-shadow:inset 0 0 0 2px var(--ana)}.mbul .etiket{color:var(--ana);margin:0}.mbul ul{list-style:none;padding:0;margin-block-start:4px;gap:4px}
 .dokum li.k-gec{box-shadow:inset 5px 0 0 var(--uyar)}.dokum li.k-gec .etk{color:var(--uyar)}
+.rast{background:var(--kart);border-radius:14px;padding:14px 18px;display:grid;gap:8px;box-shadow:inset 5px 0 0 var(--safra)}
