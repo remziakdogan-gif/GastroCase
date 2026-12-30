@@ -7,3 +7,5 @@
 #yukle{position:fixed;z-index:8;inset-block-end:max(12px,env(safe-area-inset-bottom));inset-inline-start:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:min(360px,calc(100vw - 24px))}
 #yukle button{min-height:40px;padding:6px 14px;box-shadow:0 4px 16px #0006}#yukle button[data-yukle=kapat]{background:#33091fcc;color:#fff;padding:6px 12px}
 #yukle p{flex-basis:100%;background:#fff7f4;color:#33091f;border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 4px 16px #0006}
+/* Telefonda uzun rotasyon adları (Transplantasyon, Gastroenterolojik...) kutucuğa sığsın */
+@media(max-width:860px){.rot button{padding:12px}.rot b{display:block;font-size:clamp(14px,4.2vw,19px);overflow-wrap:break-word}.rot small{overflow-wrap:break-word}}
