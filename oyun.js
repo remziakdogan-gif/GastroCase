@@ -27,7 +27,7 @@ const hal=d=>d>=75?['Dengeli','#7fe0b8']:d>=50?['İzlem gerekiyor','#f2c744']:d>
 const dengeOynat=n=>S.denge=Math.max(5,Math.min(100,S.denge+n));
 const trSes=()=>self.speechSynthesis?.getVoices().find(v=>v.lang.startsWith('tr'));
 function soyle(t){const p=$('#soz');p.hidden=!t;p.textContent=t||'';if(ses&&t&&trSes()){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.voice=trSes();speechSynthesis.speak(u)}}
-const alt=`<footer class="kucuk"><p>Eğitim amaçlıdır. Hastalar kurgudur; içerik uzman denetiminden geçmemiştir ve klinik kararın yerini tutmaz.</p><p>Tür olarak <a href="https://karadr79.github.io/NephCase/" rel="noopener">NephCase</a>’ten (Prof. Dr. Ekrem Kara) esinlenen bağımsız bir çalışmadır; ondan kod, vaka, ses veya görsel içermez.</p></footer>`;
+const alt=`<footer class="kucuk"><p>Eğitim amaçlıdır. Hastalar kurgudur; içerik uzman denetiminden geçmemiştir ve klinik kararın yerini tutmaz.</p><p>© 2026 Prof. Dr. Remzi Adnan Akdoğan, RTEÜ Tıp Fakültesi Gastroenteroloji Bilim Dalı. Tüm hakları saklıdır. İçerik ve yazılım izinsiz kopyalanamaz, çoğaltılamaz ve dağıtılamaz.</p></footer>`;
 const anaD='<button data-e="ev">Ana ekran</button>';
 
 // Şık türü: z zararlı (seçilmemeli), g gereksiz, boş düz yanlış. Ceza puanı ve hastanın durumuna etkisi türe göre.
