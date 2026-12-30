@@ -1,0 +1,9 @@
+/* Karne gönderme kutusu, bildirim ve "Uygulamayı yükle" düğmesi */
+.karne-kutu{background:var(--kart);border-radius:16px;padding:14px 16px;display:grid;gap:10px}
+.karne-kutu label{display:grid;gap:4px;font-weight:600}.karne-kutu input{width:100%}
+.karne-kutu .iki{display:grid;grid-template-columns:2fr 1fr;gap:10px}@media(max-width:520px){.karne-kutu .iki{grid-template-columns:1fr}}
+#bildirim{position:fixed;z-index:9;inset-block-end:16px;inset-inline-end:16px;max-width:min(420px,calc(100vw - 32px));background:#0d6b4f;color:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 6px 24px #0005;font-size:15px}
+#bildirim.hata{background:#b3261e}
+#yukle{position:fixed;z-index:8;inset-block-end:max(12px,env(safe-area-inset-bottom));inset-inline-start:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:min(360px,calc(100vw - 24px))}
+#yukle button{min-height:40px;padding:6px 14px;box-shadow:0 4px 16px #0006}#yukle button[data-yukle=kapat]{background:#33091fcc;color:#fff;padding:6px 12px}
+#yukle p{flex-basis:100%;background:#fff7f4;color:#33091f;border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 4px 16px #0006}
