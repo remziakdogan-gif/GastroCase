@@ -35,17 +35,52 @@ const beyaz=mat('#fff4ef'),metal=mat('#cdb9c2',{metalness:.4,roughness:.4}),koyu
 const yat=new T.Group();oda.add(yat);
 kut(yat,2.7,.16,1.15,metal,0,.55,0);kut(yat,2.6,.22,1.05,beyaz,0,.74,0);for(const x of[-1.2,1.2])for(const z of[-.45,.45])kut(yat,.07,.55,.07,metal,x,.27,z);
 const sirt=new T.Group();sirt.position.set(-.35,.84,0);sirt.rotation.z=-.62;yat.add(sirt);kut(sirt,1.05,.16,1.05,beyaz,-.5,0,0);kut(sirt,.42,.16,.7,mat('#f2c744'),-.78,.14,0);
-const ten=mat('#e8b08e'),onluk=mat('#8fc7c4'),sac=mat('#3a2520');
-const gov=kap(sirt,new T.CapsuleGeometry(.27,.42,8,20),onluk,-.16,.28,0);gov.rotation.z=Math.PI/2;
+// --- Hasta: yaşa, cinsiyete ve vakaya göre değişen görünüm; nefes, göz kırpma, baş hareketi, konuşurken ağız ---
+const ten=mat('#e8b08e',{roughness:.62}),onluk=mat('#9ccfcb'),sac=mat('#3a2520',{roughness:.9}),dudakM=mat('#b5606a'),kasM=mat('#3a2520');
+// Önlük: küçük desenli kumaş dokusu (tuvalde bir kez çizilir)
+{const[c,t]=tuval(64,64);c.fillStyle='#9ccfcb';c.fillRect(0,0,64,64);c.fillStyle='#7fb9b5';for(let y=0;y<64;y+=16)for(let x=(y/16%2)*8;x<64;x+=16){c.beginPath();c.moveTo(x+4,y);c.lineTo(x+8,y+4);c.lineTo(x+4,y+8);c.lineTo(x,y+4);c.fill()}t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(4,3);onluk.map=t;onluk.color.set('#fff')}
+const gov=new T.Group();sirt.add(gov);
+{const g=kap(gov,new T.CapsuleGeometry(.25,.46,8,20),onluk,-.18,.27,0);g.rotation.z=Math.PI/2;g.scale.set(.9,1,1.32);
+ for(const z of[-.3,.3])kap(gov,new T.SphereGeometry(.12,16,12),onluk,-.5,.29,z);
+ kap(gov,new T.CylinderGeometry(.07,.08,.16,14),ten,-.68,.33,0).rotation.z=Math.PI/2;}
 const bas=new T.Group();bas.position.set(-.8,.42,0);bas.rotation.z=.62;sirt.add(bas);
-kap(bas,new T.SphereGeometry(.23,28,22),ten);const ust=kap(bas,new T.SphereGeometry(.245,28,18,0,7,0,1.35),sac,-.02,.02,0);ust.rotation.z=.55;
-const uzun=kap(bas,new T.CapsuleGeometry(.17,.2,6,16),sac,-.13,-.1,0);
-const akg=mat('#fff'),goz=[];for(const z of[-.085,.085]){const g=new T.Group();g.position.set(.195,.03,z);bas.add(g);kap(g,new T.SphereGeometry(.042,14,10),akg);kap(g,new T.SphereGeometry(.022,10,8),mat('#2a1212'),.03,0,0);goz.push(g)}
-kap(bas,new T.SphereGeometry(.035,12,8),ten,.23,-.03,0);const agiz=kut(bas,.02,.016,.09,mat('#a34550'),.205,-.105,0);
-const agizlik=kap(bas,new T.TorusGeometry(.04,.014,8,16),mat('#2a9a8f'),.215,-.1,0);agizlik.rotation.y=Math.PI/2;
-const kollar=[];for(const z of[-.36,.36]){const k=kap(sirt,new T.CapsuleGeometry(.075,.5,6,12),ten,.05,.24,z);k.rotation.z=1.25;kollar.push(k)}
+const kafa=kap(bas,new T.SphereGeometry(.2,32,24),ten,-.01,.02,0);kafa.scale.set(1,1.12,.86);
+kap(bas,new T.SphereGeometry(.12,24,16),ten,.07,-.105,0).scale.set(1,.8,.95);
+for(const z of[-.172,.172])kap(bas,new T.SphereGeometry(.04,12,10),ten,-.01,.0,z).scale.set(.55,1.05,.35);
+const burun=kap(bas,new T.CapsuleGeometry(.022,.055,6,10),ten,.2,-.015,0);burun.rotation.z=-.35;
+kap(bas,new T.SphereGeometry(.026,10,8),ten,.214,-.05,0).scale.set(1,.8,1.3);
+// gözler: beyaz, iris, göz bebeği, üst kapak; kaşlar
+const akg=mat('#fff',{roughness:.3}),irisM=mat('#5a3a22',{roughness:.35}),goz=[],kapak=[],kas=[];
+for(const z of[-.068,.068]){const g=new T.Group();g.position.set(.158,.042,z);bas.add(g);kap(g,new T.SphereGeometry(.03,16,12),akg);
+ kap(g,new T.SphereGeometry(.016,12,10),irisM,.022,0,0).scale.set(.45,1,1);kap(g,new T.SphereGeometry(.008,8,6),mat('#120808'),.029,0,0).scale.set(.4,1,1);goz.push(g);
+ const k=kap(g,new T.SphereGeometry(.034,16,10,0,Math.PI*2,0,Math.PI/2),ten,0,0,0);k.rotation.z=-1.2;kapak.push(k);
+ const e=kut(bas,.012,.012,.058,kasM,.172,.088,z);e.userData.z=z;kas.push(e)}
+// dudaklar ve ağız boşluğu (konuşurken açılır)
+const agizG=new T.Group();agizG.position.set(.186,-.092,0);bas.add(agizG);
+const ustD=kap(agizG,new T.CapsuleGeometry(.011,.048,6,10),dudakM,.004,.008,0);ustD.rotation.x=Math.PI/2;
+const altD=kap(agizG,new T.CapsuleGeometry(.012,.044,6,10),dudakM,0,-.01,0);altD.rotation.x=Math.PI/2;
+const agiz=kut(agizG,.01,.012,.05,mat('#4a1520'),-.004,-.001,0);
+const biyik=kut(bas,.02,.018,.07,sac,.2,-.072,0);
+const agizlik=kap(bas,new T.TorusGeometry(.036,.013,8,16),mat('#2a9a8f'),.2,-.092,0);agizlik.rotation.y=Math.PI/2;
+// saç biçimleri: kısa, uzun (topuz ya da omuza), seyrek (ileri yaş erkek)
+const ust=kap(bas,new T.SphereGeometry(.212,32,18,0,Math.PI*2,0,1.25),sac,-.03,.045,0);ust.rotation.z=.5;ust.scale.set(1,1.08,.9);
+const yan=kap(bas,new T.SphereGeometry(.205,28,14,0,Math.PI*2,1.1,.9),sac,-.04,.02,0);yan.rotation.z=.15;yan.scale.set(1,1.1,.9);
+const uzun=kap(bas,new T.CapsuleGeometry(.15,.22,6,16),sac,-.15,-.16,0);uzun.scale.set(.8,1,1.25);
+const topuz=kap(bas,new T.SphereGeometry(.08,16,12),sac,-.2,.14,0);
+const gozluk=new T.Group();bas.add(gozluk);{const cm=mat('#2b1c22',{roughness:.4});for(const z of[-.068,.068]){const r=kap(gozluk,new T.TorusGeometry(.034,.005,6,20),cm,.19,.042,z);r.rotation.y=Math.PI/2}kut(gozluk,.006,.006,.05,cm,.195,.05,0)}
+// alın terlemesi
+const ter=[];{const tm=mat('#ffffff',{roughness:.05,transparent:true,opacity:.7});for(const[y,z]of[[.12,-.05],[.135,.03],[.1,.08],[.115,-.1]])ter.push(kap(bas,new T.SphereGeometry(.008,8,6),tm,.17,y,z))}
+// kollar: omuz, dirsek ve el eklemli; duruşa göre bükülür
+const kollar=[],kol=[];
+for(const z of[-.34,.34]){const o=new T.Group();o.position.set(-.5,.27,z);sirt.add(o);
+ const ust1=kap(o,new T.CapsuleGeometry(.062,.24,6,12),onluk,.15,0,0);ust1.rotation.z=Math.PI/2;
+ const d=new T.Group();d.position.set(.3,0,0);o.add(d);const on=kap(d,new T.CapsuleGeometry(.05,.22,6,12),ten,.13,0,0);on.rotation.z=Math.PI/2;
+ const el=kap(d,new T.SphereGeometry(.055,12,10),ten,.29,0,0);el.scale.set(1.3,.55,.95);kap(d,new T.CapsuleGeometry(.016,.04,4,8),ten,.28,.02,z>0?-.05:.05).rotation.x=Math.PI/2;
+ kol.push({o,d,z});kollar.push(o)}
 const ort=mat('#c23b63'),karin=kap(yat,new T.SphereGeometry(.42,28,18),ort,.12,.93,0);
 const bac=kap(yat,new T.CapsuleGeometry(.33,1.05,8,20),ort,.72,.88,0);bac.rotation.z=Math.PI/2;bac.scale.set(.62,1,1.35);
+const diz=kap(yat,new T.SphereGeometry(.3,20,14),ort,.62,1.02,0);diz.scale.set(1.2,.9,1.3);
+const kuvet=kap(yat,new T.CylinderGeometry(.13,.08,.06,20,1,true),mat('#d9dde2',{metalness:.6,roughness:.3,side:T.DoubleSide}),-.15,.9,.42);kuvet.scale.z=.55;
 const kisi=[gov,bas,...kollar,karin,bac];
 // Serum askısı
 kut(oda,.04,2.2,.04,metal,-1.75,1.1,-.75);kut(oda,.4,.04,.04,metal,-1.6,2.2,-.75);kut(oda,.2,.32,.09,mat('#fff1c2',{transparent:true,opacity:.85}),-1.45,1.98,-.75);
@@ -60,7 +95,7 @@ const hekim=new T.Group();hekim.position.set(-.55,0,-.95);hekim.rotation.y=.35;o
 const forma=mat('#2f6f78'),bone=mat('#8fc7c4'),eldiven=mat('#7fb6e0');
 for(const z of[-.12,.12])kap(hekim,new T.CapsuleGeometry(.09,.7,6,12),forma,0,.45,z);
 kap(hekim,new T.CapsuleGeometry(.22,.55,8,16),forma,0,1.22,0);
-const hBas=new T.Group();hBas.position.set(0,1.78,0);hekim.add(hBas);kap(hBas,new T.SphereGeometry(.17,22,16),ten);kap(hBas,new T.SphereGeometry(.18,22,12,0,7,0,1.2),bone,0,.03,0);
+const tenH=mat('#e2a98a');const hBas=new T.Group();hBas.position.set(0,1.78,0);hekim.add(hBas);kap(hBas,new T.SphereGeometry(.17,22,16),tenH);kap(hBas,new T.SphereGeometry(.18,22,12,0,7,0,1.2),bone,0,.03,0);
 kut(hBas,.08,.12,.2,mat('#e9f5f4'),.14,-.06,0);for(const z of[-.06,.06])kap(hBas,new T.SphereGeometry(.022,10,8),mat('#2a1212'),.155,.04,z);
 const kolS=kap(hekim,new T.CapsuleGeometry(.065,.42,6,12),forma,.22,1.25,.2);kolS.rotation.set(.4,0,1.15);
 const kolD=kap(hekim,new T.CapsuleGeometry(.065,.42,6,12),forma,.2,1.2,-.22);kolD.rotation.set(-.2,0,1.25);
@@ -122,14 +157,32 @@ function disKur(){
 function disKare(s){const t=Math.tan(kam.fov*Math.PI/360),d=Math.max((kam.aspect<1?50:84)/2/(t*kam.aspect),34/2/t);dis.fog.near=d*1.1;dis.fog.far=d+170;if(kam.far!==d+260){kam.far=d+260;kam.updateProjectionMatrix()}const a=az.matches?-.22:-.22+Math.sin(s*.07)*.12;
  kam.position.set(disH.x+Math.sin(a)*d*.95,disH.y+d*.24,disH.z+Math.cos(a)*d*.95);kam.lookAt(disH)}
 const SARI=new Set(['sbp','aih','kolanjit','pankreas','alf','hrs']),ASIT=new Set(['sbp','hrs']);
-let G=self.GV||{g:'giris'};const saglam=new T.Color('#e8b08e'),soluk=new T.Color('#e9d3c8'),sari=new T.Color('#e3bb4f');
+let G=self.GV||{g:'giris'};const soluk=new T.Color('#ecd9cf'),sari=new T.Color('#e3bb4f'),tmp=new T.Color();
+const TENLER=['#f0c4a4','#e8b08e','#dba07c','#c98d68','#b77a55'],SACLAR=['#2a1a14','#3a2520','#5a3a24','#7a4a2a','#161010'],IRIS=['#5a3a22','#3d2a1a','#4f6a3a','#4a6a8a','#6a4a2a'];
+const hs=t=>{let h=7;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+let P={agri:0,kusma:0,ter:0,konus:0};
 function uygula(){G=self.GV||G;const v=G.v,giris=G.g==='tanitim',asitli=v&&(v.asit||ASIT.has(v.id));
  for(const p of kisi)p.visible=!!v||giris;for(const p of yardim)p.visible=giris;
- if(v){ten.color.copy(saglam).lerp(soluk,Math.max(0,1-G.denge/75)*.9);if((v.sari||SARI.has(v.id))){ten.color.lerp(sari,.6);akg.color.set('#f2d65a')}else akg.color.set('#fff');
-  sac.color.set(v.yas>=62?'#d8cfd0':'#3a2520');uzun.visible=v.cins==='K';karin.scale.set(1,asitli?1.15:.6,asitli?1.15:.95);
-  agiz.scale.z=G.denge>=75?1.25:.8;goz.forEach(g=>g.userData.k=G.denge<30?.45:1)}
- else{ten.color.copy(saglam);akg.color.set('#fff');sac.color.set('#3a2520');uzun.visible=false;karin.scale.set(1,.6,.95);goz.forEach(g=>g.userData.k=giris?.5:1)}
+ const h=hs(v?.id||'tanitim'),yas=v?.yas||50,kadin=v?.cins==='K',yasli=yas>=62;
+ const taban=new T.Color(TENLER[h%5]);ten.color.copy(taban);
+ sac.color.set(yasli?(h%3?'#d6d0cf':'#a9a2a0'):SACLAR[(h>>3)%5]);kasM.color.copy(sac.color).multiplyScalar(yasli?.8:1);irisM.color.set(IRIS[(h>>5)%5]);
+ const sacT=kadin?(h>>7)%2:(yasli&&(h>>7)%2?2:3);ust.visible=sacT!==2;yan.visible=true;uzun.visible=kadin&&sacT===0;topuz.visible=kadin&&sacT===1;
+ biyik.visible=!kadin&&yas>=30&&((h>>9)%3===0);gozluk.visible=v?(yas>=55&&(h>>11)%2===0):false;
+ const metin=v?(v.sik+' '+(v.tani||'')).toLocaleLowerCase('tr'):'';
+ P.agri=v&&/ağrı|sancı|kıvran|karnım/.test(metin)?1:0;P.kusma=v&&/kus|bulantı|öğür|kan geldi/.test(metin)?1:0;
+ P.ter=v&&(G.denge<45||v.v[3]>=38.3||v.v[1]>=115)?1:0;
+ if(v){ten.color.lerp(soluk,Math.max(0,1-G.denge/75)*.75);if(v.sari||SARI.has(v.id)){ten.color.lerp(sari,.55);akg.color.set('#efd268')}else akg.color.set('#fbf7f2');
+  ten.roughness=P.ter?.32:.62;karin.scale.set(1,asitli?1.15:.6,asitli?1.15:.95)}
+ else{akg.color.set('#fbf7f2');ten.roughness=.62;karin.scale.set(1,.6,.95)}
+ for(const t of ter)t.visible=!!P.ter;diz.visible=!!P.agri;kuvet.visible=!!P.kusma;
+ // kollar: ağrıda bir el karında, bulantıda bir el ağza yakın, yoksa yanlarda
+ kol.forEach(k=>{const z=k.z>0?1:-1;
+  if(z>0&&P.agri){k.o.rotation.set(0,.25,.45);k.d.rotation.set(0,1.35,.1)}
+  else if(z<0&&P.kusma&&!giris){k.o.rotation.set(0,-.45,.5);k.d.rotation.set(0,-1.2,.2)}
+  else{k.o.rotation.set(0,-.15*z,-.08);k.d.rotation.set(0,.1*z,.12)}});
  boy()}
+// Hasta konuşurken (sözcük balonu dolunca) ağız hareket eder
+{const soz=document.getElementById('soz');if(soz)new MutationObserver(()=>{if(!soz.hidden&&soz.textContent)P.konus=performance.now()+Math.min(6000,soz.textContent.length*55)}).observe(soz,{childList:true,characterData:true,subtree:true,attributes:true})}
 let W=1,H=1;
 function boy(){W=Math.max(1,yer.clientWidth);H=Math.max(1,yer.clientHeight);R.setSize(W,H);kam.aspect=W/H;
  // Tanıtımda yazıya yer aç: genişte sahne sağa, dikey ekranda yukarı kayar. Giriş ekranında alttaki panele yer açmak için hastane yukarı kayar.
@@ -148,9 +201,12 @@ function kare(ms){const s=az.matches?6:ms/1000,giris=G.g==='tanitim';
  if(G.g==='giris'){if(!dis)disKur();disKare(s);R.render(dis,kam);if(ilk){ilk=false;R.domElement.style.transition='opacity .5s';R.domElement.style.opacity=1}return}
  if(kam.far!==60){kam.far=60;kam.updateProjectionMatrix()}
  kurgu(s);if(az.matches){kx.x=giris?.1:.15;}
- const so=Math.sin(s*Math.PI*2*(G.v?.v[4]||14)/60);gov.scale.set(1+.03*so,1,1+.045*so);
- if(G.v){bas.rotation.y=Math.sin(s*.5)*.15-.75;const kir=(s%4.2)<.13?.1:1;goz.forEach(g=>g.scale.y=kir*(g.userData.k||1))}
- else{bas.rotation.y=-.4;goz.forEach(g=>g.scale.y=g.userData.k||1)}
+ const so=Math.sin(s*Math.PI*2*(G.v?.v[4]||14)/60);gov.scale.set(1+.025*so,1+.012*so,1+.04*so);
+ const kir=(s%(G.v&&G.denge<40?2.6:4.2))<.14;kapak.forEach(k=>k.rotation.z=kir?-1.35:(giris?.15:(G.v&&G.denge<30?.45:1.25)));
+ const ac=performance.now()<P.konus&&!giris?.5+.5*Math.sin(s*18)*Math.sin(s*7.3):0;agizG.position.y=-.092-ac*.004;altD.position.y=-.01-ac*.014;agiz.scale.y=1+ac*1.8;
+ kas.forEach(e=>{e.rotation.x=(P.agri?.35:.05)*(e.userData.z>0?-1:1);e.position.y=.088+(P.agri?.006:0)});
+ if(G.v){bas.rotation.y=Math.sin(s*.5)*.12-1.05+(P.kusma?Math.max(0,Math.sin(s*.9))**8*.12:0);bas.rotation.x=Math.sin(s*.31)*.05;bas.rotation.z=.62+(P.agri?.05:0)+(P.kusma?Math.max(0,Math.sin(s*.9))**8*.15:0)}
+ else{bas.rotation.y=-.4;bas.rotation.x=0;bas.rotation.z=.62}
  if(giris){hBas.rotation.z=-.25+Math.sin(s*.9)*.05;hBas.rotation.y=Math.sin(s*.4)*.25;kumanda.rotation.x=Math.sin(s*1.3)*.15}
  if(ms-sonEk>66||az.matches){sonEk=ms;iz(s);lumen(s)}
  R.render(oda,kam);if(ilk){ilk=false;R.domElement.style.transition='opacity .5s';R.domElement.style.opacity=1}}
