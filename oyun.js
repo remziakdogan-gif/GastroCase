@@ -1,7 +1,7 @@
 // GastroCase oyun akışı. Durum S içindedir; ciz() ekranı S'den üretir.
 {
 const $=q=>document.querySelector(q), pano=$('#pano');
-const BOS=()=>({g:'tanitim',id:null,ac:{h:[],m:[],t:[]},sec:[],adim:'h',kn:0,yan:[],denge:0,sinav:null,rot:null});
+const BOS=()=>({g:'tanitim',id:null,ac:{h:[],m:[],t:[]},on:[],mo:0,sec:[],adim:'h',kn:0,yan:[],denge:0,sinav:null,rot:null});
 let S=BOS(), kayit={}, ses=false;
 try{kayit=JSON.parse(localStorage.getItem('gastrovaka1')||'{}')||{}}catch{}
 const sakla=()=>{try{localStorage.setItem('gastrovaka1',JSON.stringify(kayit))}catch{}};
@@ -10,7 +10,7 @@ const duz=s=>String(s??'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim().sli
 const uzun=s=>String(s??'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim().slice(0,600);
 function denemeOzet(v){const p=puanla(v);return{tur:'vaka',vakaId:v.id,vakaAd:duz(v.tani),rot:v.rot,puan:p,
  kararlar:v.k.map((k,i)=>{const y=S.yan[i];return{s:duz(k.s),y:y?duz(k.o?k.o[y.i][0]:y.d+' '+k.birim):'',ok:!!(y&&y.ok)}}),
- atlanan:['h','m','t'].flatMap(b=>v[b].filter((x,i)=>x[2]>0&&!S.ac[b].includes(i)).map(x=>duz(x[0]))).slice(0,30),
+ atlanan:['h','m','t'].flatMap(b=>v[b].filter((x,i)=>x[2]>0&&(b==='m'?!mDurum(v,i):!S.ac[b].includes(i))).map(x=>duz(x[0]))).slice(0,30),
  gereksiz:v.t.filter((x,i)=>x[2]<0&&S.ac.t.includes(i)).map(x=>duz(x[0])).slice(0,30),
  kesinti:dokum(v).map(x=>({b:x.b,tur:x.tur,ne:duz(x.ne),sec:duz(x.sec),p:Math.round(x.p*10)/10,neden:uzun(x.neden)}))}}
 function sinavOzet(){const s=S.sinav,d=s.y.filter(y=>y&&y.ok).length;return{tur:'sinav',vakaId:'sinav',vakaAd:s.q.length+' soruluk sınav',rot:'karma',
@@ -70,11 +70,14 @@ const INTUR={onay:'Onay',revizyon:'Revizyon isteği',hata:'Hata bildirimi'};
 // Şık türü: z zararlı (seçilmemeli), g gereksiz, boş düz yanlış. Ceza puanı ve hastanın durumuna etkisi türe göre.
 const TUR={z:['Zararlı seçim.','Bu hastada seçilmemeli.','Seçilmemeli'],g:['Gereksiz seçim.','Bu hastada katkısı yok.','Gereksiz']};
 const KCEZA={z:5,g:2,'':0},TCEZA={z:7,g:3,'':5},DENGE={z:-22,g:-8,'':-14};
+// Muayene: S.on öncelik verilen, S.ac.m açılan sistemler. 2 öncelikle bakıldı, 1 sonradan bakıldı, 0 bakılmadı. Bakılan hiçbir sistem puan götürmez.
+const mDurum=(v,i)=>{const e=MUAYENE.plan(v).es[i];return e.some(k=>S.on.includes(k)&&S.ac.m.includes(k))?2:e.some(k=>S.ac.m.includes(k))?1:0};
+const mPuan=v=>{const k=v.m.map((x,i)=>i).filter(i=>v.m[i][2]>0);return Math.round(15*k.reduce((a,i)=>a+mDurum(v,i)/2,0)/k.length)};
 function puanla(v){
  const oran=(l,a)=>{const k=l.map((x,i)=>[x[2],i]).filter(x=>x[0]>0);return k.filter(x=>a.includes(x[1])).length/k.length};
  const bos=(l,a)=>a.filter(i=>l[i][2]===0).length, zarar=S.ac.t.filter(i=>v.t[i][2]<0).reduce((a,i)=>a+TCEZA[v.t[i][3]||''],0);
  const kc=S.yan.reduce((a,y,n)=>a+(y&&!y.ok&&v.k[n].o?KCEZA[v.k[n].o[y.i][3]||'']:0),0);
- const h=Math.max(0,Math.round(15*oran(v.h,S.ac.h))-bos(v.h,S.ac.h)),m=Math.max(0,Math.round(15*oran(v.m,S.ac.m))-bos(v.m,S.ac.m));
+ const h=Math.max(0,Math.round(15*oran(v.h,S.ac.h))-bos(v.h,S.ac.h)),m=mPuan(v);
  const t=Math.max(0,Math.round(25*oran(v.t,S.ac.t))-zarar),k=Math.max(0,Math.round(45*S.yan.filter(y=>y.ok).length/v.k.length)-kc);
  return{h,m,t,k,top:h+m+t+k};
 }
@@ -82,10 +85,13 @@ function puanla(v){
 const sayi=n=>(Math.round(n*10)/10).toLocaleString('tr-TR');
 function dokum(v){
  const K=[],kis=s=>String(s).replace(/<[^>]*>/g,'');
- for(const[b,ad,tam]of[['h','Öykü',15],['m','Muayene',15]]){const nk=v[b].filter(x=>x[2]>0).length;
+ for(const[b,ad,tam]of[['h','Öykü',15]]){const nk=v[b].filter(x=>x[2]>0).length;
   v[b].forEach((x,i)=>{const ac=S.ac[b].includes(i);
-   if(x[2]>0&&!ac)K.push({b:ad,tur:'atla',ne:x[0],p:tam/nk,neden:`Kilit ${b==='h'?'soru sorulmadı':'muayene yapılmadı'}. Bulgu: ${x[1]}`});
-   if(x[2]===0&&ac)K.push({b:ad,tur:'g',ne:x[0],p:1,neden:`Bu hastada kararı değiştirmeyen ${b==='h'?'soru':'muayene'}; her biri 1 puan götürür.`})})}
+   if(x[2]>0&&!ac)K.push({b:ad,tur:'atla',ne:x[0],p:tam/nk,neden:`Kilit soru sorulmadı. Bulgu: ${x[1]}`});
+   if(x[2]===0&&ac)K.push({b:ad,tur:'g',ne:x[0],p:1,neden:'Bu hastada kararı değiştirmeyen soru; her biri 1 puan götürür.'})})}
+ const mk=v.m.filter(x=>x[2]>0).length,mp=MUAYENE.plan(v);
+ v.m.forEach((x,i)=>{if(!(x[2]>0))return;const d=mDurum(v,i);if(d===2)return;const sa=mp.es[i].map(k=>MUAYENE.S.find(z=>z[0]===k)[1]).join(' / ');
+  K.push({b:'Muayene',tur:d?'gec':'atla',ne:x[0],p:15/mk/(d?2:1),neden:`${d?'Muayene edildi ama öncelik verilmedi':'Muayene edilmedi'} (${sa}). Bulgu: ${x[1]}`})});
  const nt=v.t.filter(x=>x[2]>0).length;
  v.t.forEach((x,i)=>{const ac=S.ac.t.includes(i);
   if(x[2]>0&&!ac)K.push({b:'Tetkik',tur:'atla',ne:x[0],p:25/nt,neden:`Gerekli tetkik istenmedi. Sonucu: ${x[1]}`});
@@ -95,13 +101,13 @@ function dokum(v){
   else K.push({b:'Karar',tur:'yanlis',ne:kis(k.s),sec:`${y.d} ${k.birim}`,p:pay,neden:k.no})});
  return K;
 }
-const KTUR={atla:'Atlandı',g:'Gereksiz',z:'Zararlı',yanlis:'Yanlış'};
+const KTUR={atla:'Atlandı',gec:'Öncelik verilmedi',g:'Gereksiz',z:'Zararlı',yanlis:'Yanlış'};
 function dokumHtml(v,p){const K=dokum(v);
  if(!K.length)return'<div class="dokum"><h3>Puan dökümü</h3><p>Hiç puan kesilmedi.</p></div>';
  const bol=[['Öykü',p.h,15],['Muayene',p.m,15],['Tetkik',p.t,25],['Karar',p.k,45]];
  return`<div class="dokum"><h3>Puan dökümü: neden puan kesildi?</h3>${bol.map(([ad,al,tam])=>{const l=K.filter(x=>x.b===ad);if(!l.length)return'';const ham=l.reduce((a,x)=>a+x.p,0);
   return`<h4>${ad}: ${al}/${tam}${tam-ham<0?' (bölüm puanı 0’ın altına inmez)':''}</h4><ul>${l.map(x=>`<li class="k-${x.tur}"><b class="eksi">−${sayi(x.p)}</b> <span class="etk">${KTUR[x.tur]}</span> ${esc(x.ne)}${x.sec?`<br><span class="kucuk">Seçiminiz: ${esc(x.sec)}</span>`:''}<br><span class="kucuk">${x.neden}</span></li>`).join('')}</ul>`}).join('')}
- <p class="toplam">Toplam: 100 − ${100-p.top} = <b>${p.top}</b></p><p class="kucuk">Kilit soru, muayene ve gerekli tetkikin payı bölümün tam puanının kilit öğe sayısına bölünmesidir; yanlış karar ${sayi(45/v.k.length)} puan, zararlı şık ek 5, gereksiz şık ek 2 puan götürür. Bölüm puanları tam sayıya yuvarlanır.</p></div>`}
+ <p class="toplam">Toplam: 100 − ${100-p.top} = <b>${p.top}</b></p><p class="kucuk">Kilit soru, muayene ve gerekli tetkikin payı bölümün tam puanının kilit öğe sayısına bölünmesidir; öncelik verilmeden bakılan kilit muayene payının yarısını alır, tam sistemik muayene yapmak puan götürmez; yanlış karar ${sayi(45/v.k.length)} puan, zararlı şık ek 5, gereksiz şık ek 2 puan götürür. Bölüm puanları tam sayıya yuvarlanır.</p></div>`}
 function soruHtml(k,y,ek){
  let o='';
  if(k.o)o='<div class="liste">'+sira(k,ek).map(i=>{const x=k.o[i],c=y?(x[1]?'dogru':(y.i===i?'yanlis ':'')+(x[3]?'tuz '+x[3]:'')):'';return`<button class="${c}" data-e="yanit" data-i="${i}" ${y?'disabled':''}>${x[0]}${y&&!x[1]&&x[3]?`<small class="etiket ${x[3]}">${TUR[x[3]][2]}</small>`:''}</button>`}).join('')+'</div>';
@@ -149,7 +155,11 @@ sinav(){const s=S.sinav;if(s.n>=s.q.length){const d=s.y.filter(y=>y.ok).length;r
 vaka(){const v=vk(),ai=ADIM.findIndex(a=>a[0]===S.adim);
  const bas=`<div class="ust"><button data-e="ev">Vakadan çık</button><span class="kucuk">${rotAd(v.rot)}</span></div><div class="adim">${ADIM.map((a,i)=>`<span class="${i<=ai?'on':''}" ${i===ai?'aria-current="step"':''}>${a[1]}</span>`).join('')}</div>`;
  const ileri=(t)=>`<div><button class="ana" data-e="ileri">${t}</button></div>`;
- if(S.adim==='h'||S.adim==='m'){const h=S.adim==='h';return bas+`<h2>${h?`${v.ad}, ${v.yas}`:'Neyi muayene edersiniz?'}</h2><p>${h?'Sorularınızı seçin. Kilit soruları atlamak puan kaybettirir, ilgisiz her soru 1 puan götürür.':'Kararınızı değiştirecek bölgeleri seçin.'}</p><div class="liste">${v[S.adim].map((x,i)=>S.ac[S.adim].includes(i)?`<button class="acik" disabled><b>${x[0]}</b><span>${x[1]}</span></button>`:`<button data-e="ac" data-i="${i}">${x[0]}</button>`).join('')}</div>${ileri(h?'Muayeneye geç':'Tetkiklere geç')}`}
+ if(S.adim==='h')return bas+`<h2>${v.ad}, ${v.yas}</h2><p>Sorularınızı seçin. Kilit soruları atlamak puan kaybettirir, ilgisiz her soru 1 puan götürür.</p><div class="liste">${v.h.map((x,i)=>S.ac.h.includes(i)?`<button class="acik" disabled><b>${x[0]}</b><span>${x[1]}</span></button>`:`<button data-e="ac" data-i="${i}">${x[0]}</button>`).join('')}</div>${ileri('Muayeneye geç')}`;
+ if(S.adim==='m'){const L=MUAYENE.plan(v).L,n=S.on.length,kalan=L.filter(l=>!S.ac.m.includes(l.k)).length;
+  if(!S.mo)return bas+`<h2>Önce nereyi muayene edersiniz?</h2><p>Tam sistemik muayene yapacaksınız. Bu hastada öncelik vereceğiniz sistemleri seçin (en çok ${MUAYENE.EN}). Kalan sistemlere sonra bakarsınız; fazladan muayene puan götürmez.</p><div class="liste">${L.map(l=>{const i=S.on.indexOf(l.k);return`<button class="mu ${i>=0?'sec':''}" aria-pressed="${i>=0}" data-e="oncelik" data-i="${l.k}" ${i<0&&n>=MUAYENE.EN?'disabled':''}><span><b>${l.ad}</b><small>${l.ne}</small></span>${i>=0?`<em>${i+1}</em>`:''}</button>`}).join('')}</div><div><button class="ana" data-e="mbasla" ${n?'':'disabled'}>Öncelikli muayeneye başla (${n}/${MUAYENE.EN})</button></div>`;
+  const acik=l=>`<div class="mbul${S.on.includes(l.k)?' on':''}" data-k="${l.k}"><b>${l.ad}</b>${S.on.includes(l.k)?`<small class="etiket">Öncelik ${S.on.indexOf(l.k)+1}</small>`:''}<ul>${l.bul.map(x=>`<li>${x}</li>`).join('')}</ul></div>`,al=S.ac.m.map(k=>L.find(l=>l.k===k));
+  return bas+`<h2>${kalan?'Muayeneyi tamamlayın':'Tam sistemik muayene'}</h2><p>${kalan?`Öncelikli bulgular aşağıda. Kalan ${kalan} sisteme tek tek ya da birlikte bakabilirsiniz; hiçbiri puan götürmez, beklenmedik bir bulgu yakalatabilir.`:'Bütün sistemler muayene edildi.'}</p><div class="liste">${al.map(acik).join('')}</div>${kalan?`<h3>Kalan sistemler</h3><div class="liste">${L.filter(l=>!S.ac.m.includes(l.k)).map(l=>`<button class="mu" data-e="mac" data-i="${l.k}"><span><b>${l.ad}</b><small>${l.ne}</small></span></button>`).join('')}</div>`:''}<div class="sira">${kalan?'<button data-e="mhepsi">Kalan muayenenin tümünü yap</button>':''}<button class="ana" data-e="ileri">Tetkiklere geç</button></div>`}
  if(S.adim==='t')return bas+`<h2>Hangi tetkikler?</h2><p>Gerekli olanları işaretleyip birlikte isteyin. Gereksiz her istem 3, hastaya zarar verebilecek her istem 7 puan götürür.</p><div class="liste">${v.t.map((x,i)=>S.ac.t.includes(i)?`<button class="acik${x[2]<0?' tuz '+(x[3]||'g'):''}" disabled><b>${x[0]}</b><span>${x[1]}</span>${x[2]<0?`<small class="etiket ${x[3]||'g'}">${x[3]==='z'?'Zararlı istem: bu hastada istenmemeli':'Gereksiz istem'}</small>`:''}</button>`:`<button class="${S.sec.includes(i)?'sec':''}" aria-pressed="${S.sec.includes(i)}" data-e="sec" data-i="${i}">${x[0]}</button>`).join('')}</div><div class="sira"><button data-e="iste" ${S.sec.length?'':'disabled'}>Seçilenleri iste (${S.sec.length})</button><button class="ana" data-e="ileri" ${S.ac.t.length?'':'disabled'}>Kararlara geç</button></div>`;
  if(S.adim==='k'){const y=S.yan[S.kn];return bas+`<p class="kucuk">Karar ${S.kn+1}/${v.k.length}. Şıklar arasında gereksiz ve bu hastada zararlı olanlar da var.</p>${soruHtml(v.k[S.kn],y,v.id)}${y?`<div><button class="ana" data-e="karileri">${S.kn+1<v.k.length?'Sonraki karar':'Sonucu gör'}</button></div>`:''}`}
  const p=puanla(v);
@@ -204,6 +214,10 @@ const E={
  sinav:()=>git('sinav',{sinav:{q:karistir(VAKA.flatMap(v=>v.k.map((_,i)=>[v.id,i]))).slice(0,10),n:0,y:[]}}),
  sinavileri(){S.sinav.n++;if(S.sinav.n>=S.sinav.q.length)self.GVBulut?.denemeKaydet(sinavOzet());ciz(1)},
  ac(i){S.ac[S.adim].push(+i);const x=vk()[S.adim][i];soyle(S.adim==='h'?x[1]:'');ciz();pano.querySelectorAll('.liste button')[i].scrollIntoView({block:'nearest'})},
+ oncelik(i){S.on=S.on.includes(i)?S.on.filter(x=>x!==i):S.on.length<MUAYENE.EN?[...S.on,i]:S.on;ciz();pano.querySelector(`[data-e=oncelik][data-i=${i}]`)?.focus({preventScroll:true})},
+ mbasla(){if(!S.on.length)return;S.mo=1;S.ac.m=[...S.on];ciz(1)},
+ mac(i){if(!S.ac.m.includes(i))S.ac.m.push(i);ciz();pano.querySelector(`.mbul[data-k=${i}]`)?.scrollIntoView({block:'nearest'})},
+ mhepsi(){const ilk=MUAYENE.S.find(x=>!S.ac.m.includes(x[0]))?.[0];for(const x of MUAYENE.S)if(!S.ac.m.includes(x[0]))S.ac.m.push(x[0]);ciz();pano.querySelector(`.mbul[data-k=${ilk}]`)?.scrollIntoView({block:'start'})},
  sec(i){i=+i;S.sec=S.sec.includes(i)?S.sec.filter(x=>x!==i):[...S.sec,i];ciz();pano.querySelectorAll('.liste button')[i].focus({preventScroll:true})},
  iste(){const v=vk();for(const i of S.sec)if(v.t[i][2]<0)dengeOynat(v.t[i][3]==='z'?-12:-4);S.ac.t.push(...S.sec);S.sec=[];ciz()},
  ileri(){S.adim={h:'m',m:'t',t:'k'}[S.adim];S.sec=[];soyle('');ciz(1)},

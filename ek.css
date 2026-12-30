@@ -9,3 +9,7 @@
 #yukle p{flex-basis:100%;background:#fff7f4;color:#33091f;border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 4px 16px #0006}
 /* Telefonda uzun rotasyon adları (Transplantasyon, Gastroenterolojik...) kutucuğa sığsın */
 @media(max-width:860px){.rot button{padding:12px}.rot b{display:block;font-size:clamp(14px,4.2vw,19px);overflow-wrap:break-word}.rot small{overflow-wrap:break-word}}
+/* Tam sistemik muayene */
+.liste .mu{display:flex;justify-content:space-between;align-items:center;gap:12px}.mu b{display:block}.mu small{display:block;color:var(--soft);font-weight:400;font-size:14px;line-height:1.35}.mu em{font:800 20px Gabarito,Figtree,sans-serif;color:var(--ana)}
+.mbul{border-radius:12px;padding:12px 16px;box-shadow:inset 0 0 0 2px var(--cizgi);overflow-wrap:break-word}.mbul.on{box-shadow:inset 0 0 0 2px var(--ana)}.mbul .etiket{color:var(--ana);margin:0}.mbul ul{list-style:none;padding:0;margin-block-start:4px;gap:4px}
+.dokum li.k-gec{box-shadow:inset 5px 0 0 var(--uyar)}.dokum li.k-gec .etk{color:var(--uyar)}
