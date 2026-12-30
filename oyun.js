@@ -13,7 +13,7 @@ function denemeOzet(v){const p=puanla(v);return{tur:'vaka',vakaId:v.id,vakaAd:du
  atlanan:['h','m','t'].flatMap(b=>v[b].filter((x,i)=>x[2]>0&&(b==='m'?!mDurum(v,i):!S.ac[b].includes(i))).map(x=>duz(x[0]))).slice(0,30),
  gereksiz:v.t.filter((x,i)=>x[2]<0&&S.ac.t.includes(i)).map(x=>duz(x[0])).slice(0,30),
  kesinti:dokum(v).map(x=>({b:x.b,tur:x.tur,ne:duz(x.ne),sec:duz(x.sec),p:Math.round(x.p*10)/10,neden:uzun(x.neden)}))}}
-function sinavOzet(){const s=S.sinav,d=s.y.filter(y=>y&&y.ok).length;return{tur:'sinav',vakaId:'sinav',vakaAd:s.q.length+' soruluk sınav',rot:'karma',
+function sinavOzet(){const s=S.sinav,d=s.y.filter(y=>y&&y.ok).length;return{tur:'sinav',vakaId:'sinav',vakaAd:(s.banka?'Soru bankası, ':'')+s.q.length+(s.banka?' soru':' soruluk sınav'),rot:'karma',
  puan:{top:Math.round(100*d/s.q.length),dogru:d,soru:s.q.length},
  kararlar:s.q.map(([id,ki],i)=>{const k=VAKA.find(v=>v.id===id).k[ki],y=s.y[i],ok=!!(y&&y.ok);return{v:id,s:duz(k.s),y:y?duz(k.o?k.o[y.i][0]:y.d+' '+k.birim):'',ok,
   dogru:ok?'':duz(k.o?k.o.find(x=>x[1])[0]:k.doz.join('-')+' '+k.birim),neden:ok||!y?'':uzun(k.o?k.o[y.i][2]+' '+k.o.find(x=>x[1])[2]:k.no),p:ok?0:Math.round(1000/s.q.length)/10}})}}
@@ -35,6 +35,37 @@ const anaD='<button data-e="ev">Ana ekran</button>';
 
 // --- Giriş: yerel profil (sunucu yok; bilgiler yalnız bu cihazda), tema, müzik ---
 const oku=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}},yazK=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// Gelişim: soru başına son yanıt (S_K) ve vaka bölüm puanları (B_K), yalnız bu cihazda.
+const S_K='gastrocase-soru',B_K='gastrocase-bolum',N_K='gastrocase-not';
+function soruYaz(id,ki,ok){const o=oku(S_K,{}),a=id+':'+ki,x=o[a]||[0,0,0,0];o[a]=[x[0]+(ok?1:0),x[1]+(ok?0:1),ok?1:0,Date.now()];yazK(S_K,o)}
+const bolumYaz=(id,p)=>{const l=oku(B_K,[]);l.push({id,h:p.h,m:p.m,t:p.t,k:p.k});yazK(B_K,l.slice(-500))};
+const TUMSORU=VAKA.flatMap(v=>v.k.map((_,i)=>({a:v.id+':'+i,id:v.id,i,rot:v.rot,lvl:v.lvl})));
+const LVL={1:'Temel',2:'Orta',3:'İleri'},BDUR={hepsi:'Tümü',yeni:'Çözmediklerim',yanlis:'Yanlışlarım'};
+const suz=(f,o=oku(S_K,{}))=>TUMSORU.filter(q=>(!f.rot||q.rot===f.rot)&&(!f.lvl||q.lvl===+f.lvl)&&(f.dur==='hepsi'||(f.dur==='yeni'?!o[q.a]:o[q.a]&&!o[q.a][2])));
+// Özgün çizgi simgeler (24x24)
+const cz=d=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const SIM={
+ nobet:'<path d="M6 18v-6a6 6 0 0 1 12 0v6M4 21h16v-3H4zM12 2v2M3.5 5.5 5 7M20.5 5.5 19 7M12 10v4M10 12h4"/>',
+ servis:'<path d="M3 6v13M3 15h18v4M21 15v-2a4 4 0 0 0-4-4h-6v6"/><circle cx="7" cy="11.5" r="2"/>',
+ kons:'<path d="M3 5h11v8H8l-3 3v-3H3zM17 9h4v8h-2v3l-3-3h-5v-1.5"/>',
+ pol:'<path d="M6 3H4v5a4.5 4.5 0 0 0 9 0V3h-2M8.500 12.500V15a5 5 0 0 0 10 0v-2"/><circle cx="18.500" cy="11" r="2"/>',
+ endo:'<path d="M4 4h5v4H4zM6.500 8v5a4 4 0 0 0 8 0V9a3 3 0 0 1 6 0v6"/><circle cx="20.500" cy="17.500" r="2"/><path d="M20.500 21.500v.5M17.500 20l-.5.500"/>',
+ hep:'<path d="M3 9c0-3 3-4 7-4h8c2.500 0 3.500 1.500 3 3.500-.8 3-4 4-6.500 5-2 .8-3 4.500-6 5.500C5 20 3 14 3 9zM12 5c0 3 .5 6 2 8.500"/>',
+ ibh:'<path d="M5 20V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-2v3M9 9h5a1.750 1.750 0 0 1 0 3.500h-4a1.750 1.750 0 0 0 0 3.500h2"/>',
+ pb:'<path d="M9 3c0 3-4 4-4 8a4 4 0 0 0 8 0c0-3-2-3.500-2-5M11 6c3 0 5 2 5 6v9M16 16c2 0 3.500-.5 5-2"/>',
+ kyb:'<path d="M3 4h18v13H3zM8 21h8M12 17v4M6 11h3l1.500-3.500 3 6L15 11h3"/>',
+ tx:'<path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4M12 9v6M9 12h6"/>',
+ banka:'<path d="M4 5h12v14H4zM8 19v2h12V8h-4"/><path d="M8 9.500a2 2 0 1 1 2.700 1.900c-.5.200-.7.600-.7 1.100M10 15.500v.01"/>',
+ sinav:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9 2h6M12 2v3"/>',
+ arsiv:'<path d="M3 5h18v4H3zM5 9v11h14V9M10 13h4"/>',
+ defter:'<path d="M4 20V4M4 20h16M8 16l3.500-4 3 2.500L20 8M16 8h4v4"/>',
+ karne:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16l1.500 1.500L14 14.500"/>',
+ kitap:'<path d="M4 4h4v16H4zM8 6h4v14H8zM13.500 6.500l3.800-1L21 19l-3.800 1z"/>',
+ kural:'<path d="M9 18h6M10 21h4M8.500 15C6.500 13.500 5.500 11.500 5.500 9a6.500 6.500 0 0 1 13 0c0 2.500-1 4.500-3 6z"/>'
+};
+const ARAC=[['banka','Soru bankası','Konu ve zorluğa göre soru çözün'],['sinav','10 soruluk sınav','Karışık, hızlı deneme'],['defter','Gelişim defteri','Yanlışlar ve zayıf konular'],['kitap','Kitaplık','Kılavuzlar ve yayınlar'],['arsiv','Vaka arşivi','Bütün hastalar'],['karne','Karnem','Rotasyon ortalamaları'],['kural','Altın kurallar','Akılda kalacaklar']];
+// Rütbe rozeti: beş kademe, her kademede bir taç yaprağı daha dolar
+const rozet=i=>`<svg class="rozet" viewBox="0 0 64 64" width="72" height="72" aria-hidden="true">${[0,1,2,3,4].map(n=>`<ellipse cx="32" cy="13" rx="8" ry="11" transform="rotate(${n*72} 32 32)" class="${n<=i?'dolu':''}"/>`).join('')}<circle cx="32" cy="32" r="13"/><text x="32" y="38" text-anchor="middle">${i+1}</text></svg>`;
 let PROF=oku('gastrocase-profil',null);
 const ROLAD={misafir:'Misafir',asistan:'Asistan',uzman:'Uzman / Öğretim üyesi',yonetici:'Yönetici'};
 const ROLLER=[['asistan','Asistan','Vakaları çözün, puan dökümünüzü ve karnenizi görün.','<path d="M7 3h7l5 5v13H7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 13h6M10 17h6M10 9h3" stroke="currentColor" stroke-width="2"/>'],
@@ -143,18 +174,33 @@ yonetim(){const y=oku(YON,{k:[],i:[]}),rs=ROT.map(r=>r[1]);
  <h3>Uzman notları (${y.i.length})</h3>${y.i.length?`<div class="tablo"><table><thead><tr><th>Uzman</th><th>Tür</th><th>Vaka</th><th>Rotasyon</th><th>Not</th><th>Tarih</th><th></th></tr></thead><tbody>${y.i.map((x,i)=>`<tr><td>${esc(x.ad)}</td><td>${esc(x.tur)}</td><td>${esc(x.vaka)}</td><td>${esc(x.rot)}</td><td>${esc(x.metin)}</td><td>${esc(x.tarih)}</td><td><button data-e="ysil" data-i="i${i}" aria-label="Sil">×</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="kucuk">Henüz inceleme dosyası yok.</p>'}
  <div class="sira"><button class="ana" data-e="yindir" ${y.k.length+y.i.length?'':'disabled'}>Sınıf özetini indir</button><button data-e="ytemizle" ${y.k.length+y.i.length?'':'disabled'}>${S.sil?'Emin misiniz? Tablo silinir':'Tabloyu temizle'}</button></div>`},
 ev(){const p=toplam(),i=RUTBE.findLastIndex(r=>p>=r[0]),n=RUTBE[i+1];
- return`<div class="profil"><span>${ROLAD[PROF?.rol||'misafir']}${PROF?.ad?': <b>'+esc(PROF.ad)+'</b>':''}</span>${PROF?.rol==='uzman'?`<button data-e="incele">İncelemelerim (${oku(INC,[]).length})</button>`:''}${PROF?.rol==='yonetici'?'<button data-e="yonetim">Yönetici paneli</button>':''}<button data-e="cikis">Giriş ekranı</button></div><div class="ust"><h2>${RUTBE[i][1]}</h2><b>${p} puan</b></div><div class="rutbe"><div class="olc"><i style="width:${n?100*(p-RUTBE[i][0])/(n[0]-RUTBE[i][0]):100}%"></i></div><p class="kucuk">${n?`${n[1]} düzeyine ${n[0]-p} puan kaldı. `:''}${cozulen(VAKA)}/${VAKA.length} vaka çözüldü. İlerleme yalnız bu tarayıcıda saklanır.</p></div>
- <h3>Rotasyonunuzu seçin</h3><div class="rot">${ROT.map(r=>{const l=VAKA.filter(v=>v.rot===r[0]);return`<button data-e="rot" data-i="${r[0]}"><span><b>${r[1]}</b><small>${r[2]}</small></span><em>${cozulen(l)}/${l.length}</em></button>`}).join('')}</div>
- <div class="sira"><button class="ana" data-e="karma">Karma tur</button><button data-e="sinav">10 soruluk sınav</button><button data-e="arsiv">Vaka arşivi</button><button data-e="karne">Karnem</button><button data-e="kural">Altın kurallar</button><button data-e="kaynak">Kaynaklar</button>${trSes()?`<button data-e="ses" aria-pressed="${ses}">Hasta sesi: ${ses?'açık':'kapalı'}</button>`:''}</div>${alt}`},
+ return`<div class="profil"><span>${ROLAD[PROF?.rol||'misafir']}${PROF?.ad?': <b>'+esc(PROF.ad)+'</b>':''}</span>${PROF?.rol==='uzman'?`<button data-e="incele">İncelemelerim (${oku(INC,[]).length})</button>`:''}${PROF?.rol==='yonetici'?'<button data-e="yonetim">Yönetici paneli</button>':''}<button data-e="cikis">Giriş ekranı</button></div><div class="kunye">${rozet(i)}<div><p class="kucuk">Rütbeniz</p><h2>${RUTBE[i][1]}</h2><p><b>${p}</b> puan, <b>${cozulen(VAKA)}</b>/${VAKA.length} vaka</p><div class="olc"><i style="width:${n?100*(p-RUTBE[i][0])/(n[0]-RUTBE[i][0]):100}%"></i></div><p class="kucuk">${n?`${n[1]} düzeyine ${n[0]-p} puan kaldı.`:'En üst rütbedesiniz.'} İlerleme yalnız bu tarayıcıda saklanır.</p></div></div>
+ <h3>Rotasyonunuzu seçin</h3><div class="rot">${ROT.map(r=>{const l=VAKA.filter(v=>v.rot===r[0]),c=cozulen(l);return`<button data-e="rot" data-i="${r[0]}"><span class="sim">${cz(SIM[r[0]]||'')}</span><span><b>${r[1]}</b><small>${r[2]}</small></span><span class="iler"><em>${c}/${l.length}</em><span class="olc"><i style="width:${100*c/l.length}%"></i></span></span></button>`}).join('')}</div>
+ <div class="sira"><button class="ana" data-e="karma">Karma tur: sıradaki hasta</button>${trSes()?`<button data-e="ses" aria-pressed="${ses}">Hasta sesi: ${ses?'açık':'kapalı'}</button>`:''}</div>
+ <h3>Çalışma araçları</h3><div class="arac">${ARAC.map(([k,a,d])=>`<button data-e="${k}">${cz(SIM[k])}<span><b>${a}</b><small>${d}</small></span></button>`).join('')}</div>${alt}`},
 rot(){const l=VAKA.filter(v=>v.rot===S.rot),r=ROT.find(x=>x[0]===S.rot);return`<div>${anaD}</div><h2>${r[1]}</h2><p>${r[2]}</p>${vakaListe(l)}<h3>Altın kurallar</h3><ul>${KURAL[S.rot].map(x=>`<li>${x}</li>`).join('')}</ul>${alt}`},
 arsiv:()=>`<div>${anaD}</div><h2>Vaka arşivi</h2><input id="ara" type="search" placeholder="Yakınma, rotasyon veya hasta adı" aria-label="Vaka ara"><div id="sonuc">${vakaListe(VAKA)}</div>`,
 karne(){const l=ROT.map(r=>{const v=VAKA.filter(x=>x.rot===r[0]),c=v.filter(x=>x.id in kayit);return[r[1],c.length?Math.round(c.reduce((a,x)=>a+kayit[x.id],0)/c.length):null]});
  const z=l.filter(x=>x[1]!==null).sort((a,b)=>a[1]-b[1])[0];
  return`<div>${anaD}</div><h2>Karnem</h2><p>${z?`En çok çalışmanız gereken rotasyon: <b>${z[0]}</b> (ortalama ${z[1]}).`:'Henüz vaka çözmediniz. İlk vakadan sonra rotasyon ortalamalarınız burada görünür.'}</p><div class="cub" style="grid-template-columns:minmax(0,150px) minmax(0,1fr) 40px">${l.map(x=>`<span>${x[0]}</span><div class="olc"><i style="width:${x[1]||0}%"></i></div><em>${x[1]??'–'}</em>`).join('')}</div>${self.GVKarne?.html?.()??''}<div><button data-e="sil">${S.sil?'Emin misiniz? Tüm ilerleme silinir':'İlerlemeyi sıfırla'}</button></div>`},
 kural:()=>`<div>${anaD}</div><h2>Altın kurallar</h2>${ROT.map(r=>`<div><h3>${r[1]}</h3><ul>${KURAL[r[0]].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}`,
-kaynak:()=>`<div>${anaD}</div><h2>Kaynaklar</h2><p>Vakalar bu yayınların önerilerine göre kurgulandı. Uygulamadan önce güncel sürümü ve ülke ruhsatını kontrol edin.</p>${kayListe(Object.keys(KAYNAK))}<p>Ders kitabı: Sleisenger ve Fordtran’s Gastrointestinal and Liver Disease, 12. baskı, Elsevier, 2026. İlgili bölüm numarası her vakanın sonundadır.</p><p>İlaç ve tedavi için Kayaalp, Tıbbi Farmakoloji (13. baskı, 2012); tanısal yaklaşım için Stern, Cifu ve Altkorn, Semptomdan Tanıya İç Hastalıkları (4. baskı, 2022) kullanıldı. Kitaplar güncel kılavuzla çeliştiğinde kılavuz esas alındı.</p>`,
-sinav(){const s=S.sinav;if(s.n>=s.q.length){const d=s.y.filter(y=>y.ok).length;return`<div>${anaD}</div><h2>Sınav bitti</h2><p class="puan">${d}/${s.q.length}</p><p>${d>=8?'Çok iyi. Yanlış yaptığınız rotasyona bir vaka daha ekleyin.':'Yanlışlarınızın geçtiği vakaları baştan çözün:'}</p>${sinavDokum(s)}${vakaListe([...new Set(s.q.filter((_,i)=>!s.y[i].ok).map(q=>q[0]))].map(i=>VAKA.find(v=>v.id===i)))}<div><button class="ana" data-e="sinav">Yeni sınav</button></div>`}
- const[id,ki]=s.q[s.n],v=VAKA.find(x=>x.id===id),y=s.y[s.n];return`<div class="ust">${anaD}<b>Soru ${s.n+1}/${s.q.length}</b></div><p class="kucuk">${rotAd(v.rot)}. ${v.yas} yaş, ${v.cins==='K'?'kadın':'erkek'}. ${v.tani}.</p>${soruHtml(v.k[ki],y,'s')}${y?'<div><button class="ana" data-e="sinavileri">Devam</button></div>':''}`},
+kitap(){return`<div>${anaD}</div><h2>Kitaplık</h2><p>Vakaların dayandığı kılavuz ve yayınlar. Bir kaynağı açınca onu kullanan hastaları görürsünüz. Uygulamadan önce güncel sürümü ve ülke ruhsatını kontrol edin.</p><div class="suzgec"><label>Ara<input id="kara" type="search" placeholder="Konu, dernek, dergi ya da yıl"></label><label>Rotasyon<select id="krot"><option value="">Bütün rotasyonlar</option>${ROT.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join('')}</select></label></div><div id="kliste">${kitapListe('','')}</div>
+ <h3>Temel kitaplar</h3><ul><li>Sleisenger ve Fordtran’s Gastrointestinal and Liver Disease, 12. baskı, Elsevier, 2026.</li><li>Kayaalp, Tıbbi Farmakoloji, 13. baskı, 2012 (ilaç ve tedavi).</li><li>Stern, Cifu ve Altkorn, Semptomdan Tanıya İç Hastalıkları, 4. baskı, 2022 (tanısal yaklaşım).</li></ul><p class="kucuk">Kitaplar güncel kılavuzla çeliştiğinde kılavuz esas alındı.</p>`},
+banka(){const f=S.bf,o=oku(S_K,{}),n=suz(f,o).length,gr=(ad,k,l)=>`<fieldset class="cip"><legend>${ad}</legend>${l.map(([d,t])=>`<button data-e="bsuz" data-i="${k}:${d}" aria-pressed="${String(f[k])===String(d)}">${t}</button>`).join('')}</fieldset>`;
+ return`<div>${anaD}</div><h2>Soru bankası</h2><p>${TUMSORU.length} karar ve doz sorusu. Süzgeçleri seçin; yanıtlarınız gelişim defterine işlenir, vaka puanınızı değiştirmez.</p>${gr('Rotasyon','rot',[['','Tümü'],...ROT.map(r=>[r[0],r[1]])])}${gr('Zorluk','lvl',[['','Tümü'],...Object.entries(LVL)])}${gr('Sorular','dur',Object.entries(BDUR))}${gr('Kaç soru?','say',[[10,'10'],[20,'20'],[50,'50']])}<div><button class="ana" data-e="bbasla" ${n?'':'disabled'}>${n?`Başla: ${Math.min(n,f.say)} soru`:'Bu süzgeçte soru yok'}</button></div><p class="kucuk">Süzgece uyan ${n} soru var.</p>`},
+defter(){const o=oku(S_K,{}),t=TUMSORU.filter(q=>o[q.a]),yn=t.filter(q=>!o[q.a][2]),b=oku(B_K,[]),yz=(x,y)=>y?Math.round(100*x/y):0;
+ const rl=ROT.map(r=>{const q=t.filter(x=>x.rot===r[0]);return[r[0],r[1],q.length,yz(q.filter(x=>o[x.a][2]).length,q.length)]}),za=rl.filter(x=>x[2]>=3&&x[3]<75).sort((a,b)=>a[3]-b[3]).slice(0,3);
+ const bl=[['Öykü','h',15],['Muayene','m',15],['Tetkik','t',25],['Karar','k',45]].map(([ad,k,tam])=>[ad,b.length?Math.round(100*b.reduce((a,x)=>a+x[k],0)/b.length/tam):null]);
+ const cub=l=>`<div class="cub gen">${l.map(x=>`<span>${x[0]}</span><div class="olc"><i style="width:${x[1]||0}%"></i></div><em>${x[1]===null?'–':'%'+x[1]}</em>`).join('')}</div>`;
+ return`<div>${anaD}</div><h2>Gelişim defteri</h2><div class="sayac"><p><b>${t.length}</b>yanıtlanan soru</p><p><b>${t.length?'%'+yz(t.length-yn.length,t.length):'–'}</b>doğru (son yanıt)</p><p><b>${yn.length}</b>tekrar bekleyen</p></div>
+ ${t.length?'':'<p>Vaka, sınav ya da soru bankasında yanıt verdikçe bu sayfa dolar. Doğru bildikleriniz listeden düşer, yanlışlar tekrar için bekler.</p>'}
+ ${za.length?`<div><h3>Önce bunlara çalışın</h3><div class="liste">${za.map(x=>`<button class="mu" data-e="bzayif" data-i="${x[0]}"><span><b>${x[1]}</b><small>${x[2]} soruda %${x[3]} doğru. Bu rotasyondan soru çözün.</small></span></button>`).join('')}</div></div>`:''}
+ ${t.length?`<div><h3>Rotasyona göre doğru oranı</h3>${cub(rl.map(x=>[x[1],x[2]?x[3]:null]))}</div>`:''}
+ ${b.length?`<div><h3>Vakanın hangi adımında zorlanıyorsunuz?</h3>${cub(bl)}<p class="kucuk">Son ${b.length} vaka çözümünün ortalaması.</p></div>`:''}
+ ${yn.length?`<div><h3>Tekrar bekleyen sorular</h3><div class="sira"><button class="ana" data-e="btekrar">Yanlışlarımı yeniden çöz (${Math.min(yn.length,20)})</button></div><div class="yanl">${yn.sort((a,b)=>o[b.a][3]-o[a.a][3]).slice(0,40).map(q=>{const v=VAKA.find(x=>x.id===q.id),k=v.k[q.i],d=k.o&&k.o.find(x=>x[1]);return`<details><summary>${k.s}<small>${rotAd(v.rot)}. ${v.tani}</small></summary><p><b>${d?d[0]:(k.doz[0]===k.doz[1]?k.doz[0]:k.doz.join('-')).toString().replace(/\./g,',')+' '+k.birim}</b></p><p>${d?d[2]:k.ok.replace(/^Doğru( aralık)?: /,'')}</p></details>`}).join('')}</div>${yn.length>40?`<p class="kucuk">En son yanlış yapılan 40 soru gösteriliyor.</p>`:''}</div>`:''}
+ <div class="rolform"><label>Kendi notlarım<textarea id="dNot" rows="5" maxlength="8000" placeholder="Akılda kalmasını istedikleriniz">${esc(oku(N_K,''))}</textarea></label><p class="kucuk" id="dNotDurum" role="status">Yazdıkça bu cihaza kaydedilir.</p></div>`},
+sinav(){const s=S.sinav;if(s.n>=s.q.length){const d=s.y.filter(y=>y.ok).length;return`<div>${anaD}</div><h2>${s.banka?'Soru bankası: sonuç':'Sınav bitti'}</h2><p class="puan">${d}/${s.q.length}</p><p>${d>=.8*s.q.length?'Çok iyi. Yanlış yaptığınız rotasyona bir vaka daha ekleyin.':'Yanlışlarınızın geçtiği vakaları baştan çözün:'}</p>${sinavDokum(s)}${vakaListe([...new Set(s.q.filter((_,i)=>!s.y[i].ok).map(q=>q[0]))].map(i=>VAKA.find(v=>v.id===i)))}<div class="sira">${s.banka?'<button class="ana" data-e="banka">Yeni sorular seç</button><button data-e="defter">Gelişim defteri</button>':'<button class="ana" data-e="sinav">Yeni sınav</button>'}</div>`}
+ const[id,ki]=s.q[s.n],v=VAKA.find(x=>x.id===id),y=s.y[s.n];return`<div class="ust">${anaD}<b>Soru ${s.n+1}/${s.q.length}</b></div><p class="kucuk">${rotAd(v.rot)}. ${v.yas} yaş, ${v.cins==='K'?'kadın':'erkek'}. ${v.tani}.</p>${soruHtml(v.k[ki],y,'s')}<div class="sira">${y?'<button class="ana" data-e="sinavileri">Devam</button>':''}${s.banka&&s.y.length?'<button data-e="sinavbitir">Bitir ve sonucu gör</button>':''}</div>`},
 vaka(){const v=vk(),ai=ADIM.findIndex(a=>a[0]===S.adim);
  const bas=`<div class="ust"><button data-e="ev">Vakadan çık</button><span class="kucuk">${rotAd(v.rot)}</span></div><div class="adim">${ADIM.map((a,i)=>`<span class="${i<=ai?'on':''}" ${i===ai?'aria-current="step"':''}>${a[1]}</span>`).join('')}</div>`;
  const ileri=(t)=>`<div><button class="ana" data-e="ileri">${t}</button></div>`;
@@ -179,6 +225,9 @@ const incKutu=v=>{const o=oku(INC,[]).filter(x=>x.vakaId===v.id);return`<div cla
  <div class="tema" role="radiogroup" aria-label="İnceleme türü">${Object.entries(INTUR).map(([k,a])=>`<button data-e="intur" data-i="${k}" aria-pressed="${S.intur===k}">${a}</button>`).join('')}</div>
  <textarea id="inMetin" rows="3" maxlength="2000" placeholder="Hangi adımda ne düzeltilmeli? Kaynak ya da öneri yazın.">${esc(S.inmetin||'')}</textarea><div class="sira"><button class="ana" data-e="inkaydet" ${S.intur?'':'disabled'}>Notu kaydet</button></div><p class="kucuk" role="status">${S.inok?'Not kaydedildi.':''}</p></div>`};
 const kayListe=l=>`<ul>${l.map(k=>k.startsWith('s:')?`<li>Sleisenger ve Fordtran, 12. baskı (2026), ${k.slice(2)}. bölüm</li>`:(KAYNAK[k][1]?`<li>${KAYNAK[k][0]} (<a rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/${KAYNAK[k][1]}/">PubMed</a>)</li>`:`<li>${KAYNAK[k][0]}</li>`)).join('')}</ul>`;
+const KKUL=(()=>{const m={};for(const v of VAKA)for(const k of new Set(v.kay))(m[k]=m[k]||[]).push(v);return m})();
+function kitapListe(q,rot){q=q.toLocaleLowerCase('tr').trim();const l=Object.keys(KKUL).map(k=>{const b=k.startsWith('s:');return{k,b,ad:b?`Sleisenger ve Fordtran, ${k.slice(2)}. bölüm`:KAYNAK[k][0],pm:b?'':KAYNAK[k][1],v:rot?KKUL[k].filter(v=>v.rot===rot):KKUL[k]}}).filter(x=>x.v.length&&x.ad.toLocaleLowerCase('tr').includes(q)).sort((a,b)=>a.b-b.b||a.ad.localeCompare(b.ad,'tr',{numeric:true}));
+ return`<p class="kucuk">${l.length} kaynak</p><div class="yanl">${l.map(x=>`<details><summary>${x.ad}<small>${x.v.length} hasta</small></summary>${x.pm?`<p><a rel="noopener" target="_blank" href="https://pubmed.ncbi.nlm.nih.gov/${x.pm}/">PubMed’de aç</a></p>`:''}${vakaListe(x.v)}</details>`).join('')||'<p>Eşleşen kaynak yok.</p>'}</div>`}
 const vakaListe=l=>`<div class="liste">${l.map(v=>`<button class="sat" data-e="basla" data-i="${v.id}"><span><b>${v.ad}, ${v.yas}</b><small>${v.sik}</small></span><em>${v.id in kayit?kayit[v.id]+' puan':''}</em></button>`).join('')||'<p>Eşleşen vaka yok.</p>'}</div>`;
 
 function ciz(tepe){
@@ -191,12 +240,17 @@ function ciz(tepe){
 }
 const git=(g,ek)=>{S={...BOS(),g,...ek};ciz(1)};
 function yanitla(y){
- if(S.g==='sinav'){S.sinav.y[S.sinav.n]=y}
- else{S.yan[S.kn]=y;const tu=y.ok?'':(vk().k[S.kn].o?.[y.i]?.[3]||'');dengeOynat(y.ok?10:DENGE[tu]);soyle(y.ok?(S.denge>=75?'Kendimi daha iyi hissediyorum.':''):(S.denge<30||tu==='z'?'Yakını sesleniyor: “Durumu kötüleşiyor!”':'Kendimi daha kötü hissediyorum.'))}
+ if(S.g==='sinav'){const[a,b]=S.sinav.q[S.sinav.n];S.sinav.y[S.sinav.n]=y;soruYaz(a,b,y.ok)}
+ else{S.yan[S.kn]=y;soruYaz(S.id,S.kn,y.ok);const tu=y.ok?'':(vk().k[S.kn].o?.[y.i]?.[3]||'');dengeOynat(y.ok?10:DENGE[tu]);soyle(y.ok?(S.denge>=75?'Kendimi daha iyi hissediyorum.':''):(S.denge<30||tu==='z'?'Yakını sesleniyor: “Durumu kötüleşiyor!”':'Kendimi daha kötü hissediyorum.'))}
  ciz();pano.querySelector('.geri')?.scrollIntoView({block:'nearest'});
 }
+const BF=()=>({rot:'',lvl:'',dur:'yeni',say:10});
+const bankaAc=f=>{const q=karistir(suz(f)).slice(0,f.say).map(x=>[x.id,x.i]);if(q.length)git('sinav',{bf:f,sinav:{q,n:0,y:[],banka:1}})};
 const E={
- ev:()=>git('ev'),rot:i=>git('rot',{rot:i}),arsiv:()=>git('arsiv'),karne:()=>git('karne'),kural:()=>git('kural'),kaynak:()=>git('kaynak'),
+ ev:()=>git('ev'),rot:i=>git('rot',{rot:i}),arsiv:()=>git('arsiv'),karne:()=>git('karne'),kural:()=>git('kural'),kitap:()=>git('kitap'),defter:()=>git('defter'),
+ banka:()=>git('banka',{bf:S.bf||BF()}),bsuz(i){const[k,d]=i.split(':');S.bf={...S.bf,[k]:k==='say'?+d:d};ciz();pano.querySelector(`[data-i="${i}"]`)?.focus({preventScroll:true})},
+ bbasla(){bankaAc(S.bf)},bzayif:i=>git('banka',{bf:{...BF(),rot:i,dur:'hepsi'}}),btekrar(){bankaAc({...BF(),dur:'yanlis',say:20})},
+ sinavbitir(){const s=S.sinav;s.q=s.q.slice(0,s.y.length);s.n=s.q.length-1;E.sinavileri()},
  ses(){ses=!ses;ciz()},
  kapi:()=>git('giris'),misafir(){PROF={rol:'misafir'};yazK('gastrocase-profil',PROF);git('ev')},devam:()=>git(PROF?.rol==='yonetici'&&localStorage.getItem('gastrocase-pin')?'giris':'ev',PROF?.rol==='yonetici'&&localStorage.getItem('gastrocase-pin')?{form:'yonetici'}:{}),
  rol(i){S.form=S.form===i?null:i;ciz();pano.querySelector('.rolform input')?.focus()},formkapat(){S.form=null;ciz()},cikis:()=>git('giris'),
@@ -211,7 +265,7 @@ const E={
  ysil(i){const y=oku(YON,{k:[],i:[]});y[i[0]].splice(+i.slice(1),1);yazK(YON,y);ciz()},
  ytemizle(){if(!S.sil){S.sil=1;return ciz()}yazK(YON,{k:[],i:[]});S.sil=0;ciz()},
  yindir(){const y=oku(YON,{k:[],i:[]}),rs=ROT.map(r=>r[1]);indir(`gastrocase-sinif-ozeti-${new Date().toISOString().slice(0,10)}.csv`,csv([['GastroCase sınıf özeti'],[],['Ad soyad','No','Karne tarihi','Çözülen','Ortalama',...rs],...y.k.map(k=>[k.ad,k.no,k.tarih,k.cozulen,k.ort,...rs.map(r=>k.rot?.[r]??'')]),[],['Uzman','Tür','Vaka','Rotasyon','Not','Tarih'],...y.i.map(x=>[x.ad,x.tur,x.vaka,x.rot,x.metin,x.tarih])]))},
- sil(){if(!S.sil){S.sil=1;return ciz()}kayit={};sakla();self.GVKarne?.sil?.();S.sil=0;ciz()},
+ sil(){if(!S.sil){S.sil=1;return ciz()}kayit={};for(const k of[S_K,B_K])try{localStorage.removeItem(k)}catch{}sakla();self.GVKarne?.sil?.();S.sil=0;ciz()},
  basla(i){const v=VAKA.find(x=>x.id===i);git('vaka',{id:i,denge:v.denge});soyle(v.sik)},
  karma(){const o=S.id,k=VAKA.filter(v=>!(v.id in kayit)&&v.id!==o),h=k.length?k:VAKA.filter(v=>v.id!==o);E.basla(h[Math.random()*h.length|0].id)},
  sinav:()=>git('sinav',{sinav:{q:karistir(VAKA.flatMap(v=>v.k.map((_,i)=>[v.id,i]))).slice(0,10),n:0,y:[]}}),
@@ -225,7 +279,7 @@ const E={
  iste(){const v=vk();for(const i of S.sec)if(v.t[i][2]<0)dengeOynat(v.t[i][3]==='z'?-12:-4);S.ac.t.push(...S.sec);S.sec=[];ciz()},
  ileri(){S.adim={h:'m',m:'t',t:'k'}[S.adim];S.sec=[];soyle('');ciz(1)},
  yanit(i){i=+i;const k=S.g==='sinav'?aktifSinav():vk().k[S.kn];yanitla({i,ok:!!k.o[i][1]})},
- karileri(){const v=vk();soyle('');if(S.kn+1<v.k.length)S.kn++;else{S.adim='s';kayit[v.id]=Math.max(kayit[v.id]||0,puanla(v).top);sakla();self.GVBulut?.denemeKaydet(denemeOzet(v))}ciz(1)}
+ karileri(){const v=vk();soyle('');if(S.kn+1<v.k.length)S.kn++;else{S.adim='s';kayit[v.id]=Math.max(kayit[v.id]||0,puanla(v).top);bolumYaz(v.id,puanla(v));sakla();self.GVBulut?.denemeKaydet(denemeOzet(v))}ciz(1)}
 };
 const aktifSinav=()=>{const[a,b]=S.sinav.q[S.sinav.n];return VAKA.find(v=>v.id===a).k[b]};
 pano.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b&&!b.disabled)E[b.dataset.e](b.dataset.i)});
@@ -239,7 +293,7 @@ pano.addEventListener('submit',e=>{if(e.target.closest('.rolform'))return;e.prev
  const n=/^\d{1,3}(\.\d{3})+$/.test(d)?+d.replace(/\./g,''):/^\d+([.,]\d+)?$/.test(d)?+d.replace(',','.'):NaN;
  if(!isFinite(n)){$('#dozuyari').textContent='Yalnızca sayı yazın, örneğin 0,5 ya da 100.';return}
  const k=S.g==='sinav'?aktifSinav():vk().k[S.kn];yanitla({d,ok:n>=k.doz[0]-1e-9&&n<=k.doz[1]+1e-9})});
-pano.addEventListener('input',e=>{if(e.target.id==='ses'){Muzik.ayarla(+e.target.value);return}if(e.target.id==='inMetin'){S.inmetin=e.target.value;return}if(e.target.id!=='ara')return;const q=e.target.value.toLocaleLowerCase('tr');$('#sonuc').innerHTML=vakaListe(VAKA.filter(v=>[v.ad,v.sik,rotAd(v.rot)].join(' ').toLocaleLowerCase('tr').includes(q)))});
+pano.addEventListener('input',e=>{if(e.target.id==='kara'||e.target.id==='krot'){$('#kliste').innerHTML=kitapListe($('#kara').value,$('#krot').value);return}if(e.target.id==='dNot'){yazK(N_K,e.target.value);$('#dNotDurum').textContent='Kaydedildi.';return}if(e.target.id==='ses'){Muzik.ayarla(+e.target.value);return}if(e.target.id==='inMetin'){S.inmetin=e.target.value;return}if(e.target.id!=='ara')return;const q=e.target.value.toLocaleLowerCase('tr');$('#sonuc').innerHTML=vakaListe(VAKA.filter(v=>[v.ad,v.sik,rotAd(v.rot)].join(' ').toLocaleLowerCase('tr').includes(q)))});
 pano.addEventListener('change',async e=>{if(e.target.id!=='yDosya')return;const y=oku(YON,{k:[],i:[]});let nk=0,ni=0,hata=0;
  for(const f of e.target.files){try{const R=csvOku(await f.text()),bas=(R[0]||[])[0]||'',kv=k=>(R.find(r=>r[0]===k)||[])[1]||'';
   if(bas==='GastroCase karnesi'){const ri=R.findIndex(r=>r[0]==='Rotasyon'),rot={};if(ri>=0)for(let j=ri+1;j<R.length&&R[j][0];j++)rot[R[j][0]]=R[j][3]||'';

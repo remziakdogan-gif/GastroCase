@@ -14,3 +14,16 @@
 .mbul{border-radius:12px;padding:12px 16px;box-shadow:inset 0 0 0 2px var(--cizgi);overflow-wrap:break-word}.mbul.on{box-shadow:inset 0 0 0 2px var(--ana)}.mbul .etiket{color:var(--ana);margin:0}.mbul ul{list-style:none;padding:0;margin-block-start:4px;gap:4px}
 .dokum li.k-gec{box-shadow:inset 5px 0 0 var(--uyar)}.dokum li.k-gec .etk{color:var(--uyar)}
 .rast{background:var(--kart);border-radius:14px;padding:14px 18px;display:grid;gap:8px;box-shadow:inset 5px 0 0 var(--safra)}
+/* Rütbe rozeti, rotasyon simgeleri, çalışma araçları */
+.kunye{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--kart);border-radius:16px;padding:16px}.kunye>div{display:grid;gap:4px}.kunye .olc{background:var(--bg)}.kunye .olc i{background:var(--ana)}
+.rozet ellipse{fill:var(--bg);stroke:var(--cizgi)}.rozet .dolu{fill:var(--safra);stroke:none}.rozet circle{fill:var(--ana)}.rozet text{fill:var(--anaink);font:800 17px Gabarito,Figtree,sans-serif}
+.rot button{align-content:start;grid-template-rows:auto 1fr auto}.rot .sim{display:block;height:26px}.iler{display:grid;gap:6px}.iler .olc{display:block;height:6px;background:color-mix(in srgb,currentColor 25%,transparent)}.iler .olc i{background:currentColor}
+.arac{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.arac button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:none;box-shadow:inset 0 0 0 2px var(--cizgi);padding:12px 14px}.arac svg{color:var(--ana)}.arac b,.arac small{display:block}.arac small{color:var(--soft);font-size:13px;line-height:1.3}
+.cip{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.cip legend{font-weight:700;padding:0;margin-block-end:8px}.cip button{padding:8px 14px}.cip button[aria-pressed=true]{background:var(--ana);color:var(--anaink);font-weight:600}
+.sayac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sayac p{background:var(--kart);border-radius:12px;padding:12px;font-size:14px;line-height:1.3}.sayac b{display:block;font:800 28px/1.1 Gabarito,Figtree,sans-serif;color:var(--ana)}
+.cub.gen{grid-template-columns:minmax(0,150px) minmax(0,1fr) 48px;margin-block-start:10px}
+.yanl{display:grid;gap:8px;margin-block-start:10px}.yanl details{border-radius:12px;box-shadow:inset 0 0 0 2px var(--cizgi);padding:0 16px}.yanl details[open]{padding-block-end:14px}.yanl summary{cursor:pointer;padding:12px 0;overflow-wrap:break-word}.yanl summary small{display:block;color:var(--soft);font-size:13px}.yanl details>p{margin-block-end:8px}
+.suzgec{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.suzgec label{display:grid;gap:4px;font-weight:600}.suzgec select{font:inherit;color:inherit;min-height:48px;border:2px solid var(--cizgi);border-radius:12px;background:var(--bg);padding:8px 12px;width:100%}
+.rolform textarea{width:100%;border:1px solid var(--cizgi);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink);font:inherit}
+@media(max-width:860px){.arac{grid-template-columns:repeat(2,minmax(0,1fr))}.arac button{grid-template-columns:1fr;gap:6px;align-content:start}}
+#pano div>h3+.liste,#pano div>h3+.sira{margin-block-start:10px}
