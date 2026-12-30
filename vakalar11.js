@@ -272,7 +272,7 @@ VAKA.push(
   ['Tansiyon kontrolü için tiyazid dozu artırılır',0,'Tiyazid böbrekten magnezyum kaybını artırır.','z']]}],
  tani:'Uzun süreli PPI kullanımına bağlı ağır hipomagnezemi; ikincil hipokalsemi, tetani ve uzamış QT',ders:['Hipokalsemide magnezyumu ölçün; magnezyum düzelmeden kalsiyum kalıcı düzelmez.','Uzun süreli PPI hipomagnezemi yapabilir; tiyazid ve diüretik riski artırır.','Her PPI reçetesinin endikasyonu düzenli gözden geçirilir; endikasyonsuz PPI azaltılarak kesilir.'],kay:['servisa_ppi','gerd']},
 
-{id:'refeeding',rot:'servis',lvl:2,ad:'Ercan Bey',yas:49,cins:'E',sik:'Çok halsizim, nefesim daralıyor, bacaklarım şişti.',v:['104/66',112,94,36.9,22],denge:42,
+{id:'refeeding',rot:'servis',lvl:2,ad:'Veysel Bey',yas:49,cins:'E',sik:'Çok halsizim, nefesim daralıyor, bacaklarım şişti.',v:['104/66',112,94,36.9,22],denge:42,
  h:[['Son haftalarda ne kadar yiyebildiniz?','Üç haftadır neredeyse hiçbir şey yemedim, sadece içtim.',1],
  ['Ne kadar alkol kullanıyorsunuz?','Günde bir şişe votka.',1],
  ['Son içkiniz ne zamandı?','Beş gün önce, hastaneye gelmeden.',1],
@@ -344,7 +344,7 @@ VAKA.push(
   ['İlaçsız, yalnız poliklinik kontrolüne yönlendirmek',0,'Nüks riski yüksektir; tedavi bu yatışta başlamalıdır.']]}],
  tani:'Orta-ağır alkol yoksunluk sendromu (CIWA-Ar 18, önceki yoksunluk nöbeti); alkol ilişkili dekompanse siroz',ders:['Sirozlu hastada yatışın 1-3. gününde tremor, terleme ve halüsinasyon yoksunluktur; amonyak ayırt ettirmez.','Karaciğer hastalığında kısa etkili, aktif metabolitsiz benzodiazepin (lorazepam, oksazepam) semptoma göre verilir.','Glukozdan önce tiamin.'],kay:['servisa_ayoksun','alk','he']},
 
-{id:'hiponasiroz',rot:'servis',lvl:2,ad:'Sevim Hanım',yas:64,cins:'K',asit:1,sik:'Bir haftadır halsizim, ağzımın tadı yok, karnım hâlâ şiş.',v:['112/68',84,97,36.6,16],denge:56,
+{id:'hiponasiroz',rot:'servis',lvl:2,ad:'Vildan Hanım',yas:64,cins:'K',asit:1,sik:'Bir haftadır halsizim, ağzımın tadı yok, karnım hâlâ şiş.',v:['112/68',84,97,36.6,16],denge:56,
  h:[['Diüretik dozunuz değişti mi, ne kadar su içiyorsunuz?','Geçen hafta dozları artırdılar; bol su için dendiği için günde 2-3 litre içiyorum.',1],
  ['Kusma ya da ishal oldu mu?','Olmadı.',1],
  ['Baş ağrısı, kafa karışıklığı ya da nöbet oldu mu?','Hayır, sadece halsizlik.',1],

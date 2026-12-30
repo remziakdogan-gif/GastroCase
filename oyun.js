@@ -1,19 +1,22 @@
 // GastroCase oyun akışı. Durum S içindedir; ciz() ekranı S'den üretir.
 {
 const $=q=>document.querySelector(q), pano=$('#pano');
-const BOS=()=>({g:'giris',id:null,ac:{h:[],m:[],t:[]},sec:[],adim:'h',kn:0,yan:[],denge:0,sinav:null,rot:null});
+const BOS=()=>({g:'tanitim',id:null,ac:{h:[],m:[],t:[]},sec:[],adim:'h',kn:0,yan:[],denge:0,sinav:null,rot:null});
 let S=BOS(), kayit={}, ses=false;
 try{kayit=JSON.parse(localStorage.getItem('gastrovaka1')||'{}')||{}}catch{}
 const sakla=()=>{try{localStorage.setItem('gastrovaka1',JSON.stringify(kayit))}catch{}};
 // Karne (js/karne.js): her deneme bu cihazda ayrıca saklanır, öğrenci karne dosyasını indirip hocasına gönderir.
 const duz=s=>String(s??'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim().slice(0,160);
+const uzun=s=>String(s??'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim().slice(0,600);
 function denemeOzet(v){const p=puanla(v);return{tur:'vaka',vakaId:v.id,vakaAd:duz(v.tani),rot:v.rot,puan:p,
  kararlar:v.k.map((k,i)=>{const y=S.yan[i];return{s:duz(k.s),y:y?duz(k.o?k.o[y.i][0]:y.d+' '+k.birim):'',ok:!!(y&&y.ok)}}),
  atlanan:['h','m','t'].flatMap(b=>v[b].filter((x,i)=>x[2]>0&&!S.ac[b].includes(i)).map(x=>duz(x[0]))).slice(0,30),
- gereksiz:v.t.filter((x,i)=>x[2]<0&&S.ac.t.includes(i)).map(x=>duz(x[0])).slice(0,30)}}
+ gereksiz:v.t.filter((x,i)=>x[2]<0&&S.ac.t.includes(i)).map(x=>duz(x[0])).slice(0,30),
+ kesinti:dokum(v).map(x=>({b:x.b,tur:x.tur,ne:duz(x.ne),sec:duz(x.sec),p:Math.round(x.p*10)/10,neden:uzun(x.neden)}))}}
 function sinavOzet(){const s=S.sinav,d=s.y.filter(y=>y&&y.ok).length;return{tur:'sinav',vakaId:'sinav',vakaAd:s.q.length+' soruluk sınav',rot:'karma',
  puan:{top:Math.round(100*d/s.q.length),dogru:d,soru:s.q.length},
- kararlar:s.q.map(([id,ki],i)=>{const k=VAKA.find(v=>v.id===id).k[ki],y=s.y[i];return{v:id,s:duz(k.s),y:y?duz(k.o?k.o[y.i][0]:y.d+' '+k.birim):'',ok:!!(y&&y.ok)}})}}
+ kararlar:s.q.map(([id,ki],i)=>{const k=VAKA.find(v=>v.id===id).k[ki],y=s.y[i],ok=!!(y&&y.ok);return{v:id,s:duz(k.s),y:y?duz(k.o?k.o[y.i][0]:y.d+' '+k.birim):'',ok,
+  dogru:ok?'':duz(k.o?k.o.find(x=>x[1])[0]:k.doz.join('-')+' '+k.birim),neden:ok||!y?'':uzun(k.o?k.o[y.i][2]+' '+k.o.find(x=>x[1])[2]:k.no),p:ok?0:Math.round(1000/s.q.length)/10}})}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const vk=()=>VAKA.find(v=>v.id===S.id), rotAd=r=>ROT.find(x=>x[0]===r)[1];
 const ADIM=[['h','Öykü'],['m','Muayene'],['t','Tetkik'],['k','Karar'],['s','Sonuç']];
@@ -30,6 +33,40 @@ function soyle(t){const p=$('#soz');p.hidden=!t;p.textContent=t||'';if(ses&&t&&t
 const alt=`<footer class="kucuk"><p>Eğitim amaçlıdır. Hastalar kurgudur; içerik uzman denetiminden geçmemiştir ve klinik kararın yerini tutmaz.</p><p>© 2026 Prof. Dr. Remzi Adnan Akdoğan, RTEÜ Tıp Fakültesi Gastroenteroloji Bilim Dalı. Tüm hakları saklıdır. İçerik ve yazılım izinsiz kopyalanamaz, çoğaltılamaz ve dağıtılamaz.</p></footer>`;
 const anaD='<button data-e="ev">Ana ekran</button>';
 
+// --- Giriş: yerel profil (sunucu yok; bilgiler yalnız bu cihazda), tema, müzik ---
+const oku=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}},yazK=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let PROF=oku('gastrocase-profil',null);
+const ROLAD={misafir:'Misafir',asistan:'Asistan',uzman:'Uzman / Öğretim üyesi',yonetici:'Yönetici'};
+const ROLLER=[['asistan','Asistan','Vakaları çözün, puan dökümünüzü ve karnenizi görün.','<path d="M7 3h7l5 5v13H7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 13h6M10 17h6M10 9h3" stroke="currentColor" stroke-width="2"/>'],
+ ['uzman','Uzman / Öğretim üyesi','Vakaları çözün, inceleyin; onay, revizyon ya da hata notu bırakın.','<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 17v3M13.5 18.5h3" stroke="currentColor" stroke-width="2"/>'],
+ ['yonetici','Yönetici','Öğrencilerin karne dosyalarını ve uzman notlarını tabloda toplayın.','<path d="M3 7h7l2 2h9v11H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 15h8" stroke="currentColor" stroke-width="2"/>']];
+const ikon=d=>`<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">${d}</svg>`;
+function temaUygula(t){const r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme}
+let TEMA=oku('gastrocase-tema','oto');temaUygula(TEMA);
+// Müzik: telifsiz, tarayıcıda üretilen yumuşak bir arka plan sesi (varsayılan kapalı).
+const Muzik={c:null,ana:null,z:null,n:0,acik:false,ses:oku('gastrocase-ses',.35),
+ baslat(){if(this.acik)return;const A=self.AudioContext||self.webkitAudioContext;if(!A)return;this.c=this.c||new A();this.c.resume?.();
+  this.ana=this.c.createGain();this.ana.gain.value=this.ses*.25;const f=this.c.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;this.ana.connect(f);f.connect(this.c.destination);
+  this.acik=true;this.n=0;const ak=[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,207.7,246.9]];
+  const nota=(fr,t0,sure,tur,v)=>{const o=this.c.createOscillator(),g=this.c.createGain();o.type=tur;o.frequency.value=fr;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+sure*.3);g.gain.linearRampToValueAtTime(0,t0+sure);o.connect(g);g.connect(this.ana);o.start(t0);o.stop(t0+sure+.05)};
+  const adim=()=>{if(!this.acik)return;const t=this.c.currentTime+.05,a=ak[this.n++%4];a.forEach(fr=>nota(fr,t,4.4,'sine',.18));a.concat(a.map(x=>x*2)).forEach((fr,i)=>nota(fr*2,t+i*.66,.6,'triangle',.05))};
+  adim();this.z=setInterval(adim,4000)},
+ durdur(){this.acik=false;clearInterval(this.z);if(this.ana){const a=this.ana;a.gain.linearRampToValueAtTime(0,this.c.currentTime+.4);setTimeout(()=>a.disconnect(),600)}},
+ ayarla(v){this.ses=v;yazK('gastrocase-ses',v);if(this.ana)this.ana.gain.value=v*.25}};
+// CSV (Excel için ; ayırıcı) ve dosya indirme
+const csvH=v=>{let x=String(v??'');if(/^[=+\-@\t\r]/.test(x))x="'"+x;return/[;"\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+const csv=L=>'\ufeff'+L.map(r=>r.map(csvH).join(';')).join('\r\n');
+function indir(ad,metin){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([metin],{type:'text/csv'}));a.download=ad;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function csvOku(t){t=t.replace(/^\ufeff/,'');const R=[];let r=[],h='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+ if(q){if(c==='"'){if(t[i+1]==='"'){h+='"';i++}else q=false}else h+=c}else if(c==='"')q=true;else if(c===';'){r.push(h);h=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(h);R.push(r);r=[];h=''}else h+=c}
+ if(h||r.length){r.push(h);R.push(r)}return R.map(r=>r.map(x=>x.replace(/^'(?=[=+\-@])/,'')))}
+const dosyaAdi=s=>String(s||'kullanici').toLocaleLowerCase('tr').replace(/[^a-z0-9ğüşıöç-]+/g,'-').slice(0,40);
+async function ozet(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gastrocase:'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{let h=0;for(const c of'gastrocase:'+t)h=Math.imul(h^c.charCodeAt(0),16777619);return'f'+(h>>>0).toString(16)}}
+// Uzman incelemeleri ve yönetici tablosu
+const INC='gastrocase-inceleme',YON='gastrocase-yonetim';
+const INTUR={onay:'Onay',revizyon:'Revizyon isteği',hata:'Hata bildirimi'};
+
+
 // Şık türü: z zararlı (seçilmemeli), g gereksiz, boş düz yanlış. Ceza puanı ve hastanın durumuna etkisi türe göre.
 const TUR={z:['Zararlı seçim.','Bu hastada seçilmemeli.','Seçilmemeli'],g:['Gereksiz seçim.','Bu hastada katkısı yok.','Gereksiz']};
 const KCEZA={z:5,g:2,'':0},TCEZA={z:7,g:3,'':5},DENGE={z:-22,g:-8,'':-14};
@@ -41,6 +78,30 @@ function puanla(v){
  const t=Math.max(0,Math.round(25*oran(v.t,S.ac.t))-zarar),k=Math.max(0,Math.round(45*S.yan.filter(y=>y.ok).length/v.k.length)-kc);
  return{h,m,t,k,top:h+m+t+k};
 }
+// Puan dökümü: kesilen her puan, nedeni ve doğru yaklaşımla. Bölüm puanı yuvarlanır ve 0'ın altına inmez.
+const sayi=n=>(Math.round(n*10)/10).toLocaleString('tr-TR');
+function dokum(v){
+ const K=[],kis=s=>String(s).replace(/<[^>]*>/g,'');
+ for(const[b,ad,tam]of[['h','Öykü',15],['m','Muayene',15]]){const nk=v[b].filter(x=>x[2]>0).length;
+  v[b].forEach((x,i)=>{const ac=S.ac[b].includes(i);
+   if(x[2]>0&&!ac)K.push({b:ad,tur:'atla',ne:x[0],p:tam/nk,neden:`Kilit ${b==='h'?'soru sorulmadı':'muayene yapılmadı'}. Bulgu: ${x[1]}`});
+   if(x[2]===0&&ac)K.push({b:ad,tur:'g',ne:x[0],p:1,neden:`Bu hastada kararı değiştirmeyen ${b==='h'?'soru':'muayene'}; her biri 1 puan götürür.`})})}
+ const nt=v.t.filter(x=>x[2]>0).length;
+ v.t.forEach((x,i)=>{const ac=S.ac.t.includes(i);
+  if(x[2]>0&&!ac)K.push({b:'Tetkik',tur:'atla',ne:x[0],p:25/nt,neden:`Gerekli tetkik istenmedi. Sonucu: ${x[1]}`});
+  if(x[2]<0&&ac)K.push({b:'Tetkik',tur:x[3]||'g',ne:x[0],p:TCEZA[x[3]||''],neden:`${x[3]==='z'?'Zararlı istem':'Gereksiz istem'}. ${x[1]}`})});
+ v.k.forEach((k,n)=>{const y=S.yan[n];if(!y||y.ok)return;const pay=45/v.k.length;
+  if(k.o){const o=k.o[y.i],d=k.o.find(x=>x[1]);K.push({b:'Karar',tur:o[3]||'yanlis',ne:kis(k.s),sec:o[0],p:pay+KCEZA[o[3]||''],neden:`${o[2]} Doğrusu: ${d[0]}. ${d[2]}`})}
+  else K.push({b:'Karar',tur:'yanlis',ne:kis(k.s),sec:`${y.d} ${k.birim}`,p:pay,neden:k.no})});
+ return K;
+}
+const KTUR={atla:'Atlandı',g:'Gereksiz',z:'Zararlı',yanlis:'Yanlış'};
+function dokumHtml(v,p){const K=dokum(v);
+ if(!K.length)return'<div class="dokum"><h3>Puan dökümü</h3><p>Hiç puan kesilmedi.</p></div>';
+ const bol=[['Öykü',p.h,15],['Muayene',p.m,15],['Tetkik',p.t,25],['Karar',p.k,45]];
+ return`<div class="dokum"><h3>Puan dökümü: neden puan kesildi?</h3>${bol.map(([ad,al,tam])=>{const l=K.filter(x=>x.b===ad);if(!l.length)return'';const ham=l.reduce((a,x)=>a+x.p,0);
+  return`<h4>${ad}: ${al}/${tam}${tam-ham<0?' (bölüm puanı 0’ın altına inmez)':''}</h4><ul>${l.map(x=>`<li class="k-${x.tur}"><b class="eksi">−${sayi(x.p)}</b> <span class="etk">${KTUR[x.tur]}</span> ${esc(x.ne)}${x.sec?`<br><span class="kucuk">Seçiminiz: ${esc(x.sec)}</span>`:''}<br><span class="kucuk">${x.neden}</span></li>`).join('')}</ul>`}).join('')}
+ <p class="toplam">Toplam: 100 − ${100-p.top} = <b>${p.top}</b></p><p class="kucuk">Kilit soru, muayene ve gerekli tetkikin payı bölümün tam puanının kilit öğe sayısına bölünmesidir; yanlış karar ${sayi(45/v.k.length)} puan, zararlı şık ek 5, gereksiz şık ek 2 puan götürür. Bölüm puanları tam sayıya yuvarlanır.</p></div>`}
 function soruHtml(k,y,ek){
  let o='';
  if(k.o)o='<div class="liste">'+sira(k,ek).map(i=>{const x=k.o[i],c=y?(x[1]?'dogru':(y.i===i?'yanlis ':'')+(x[3]?'tuz '+x[3]:'')):'';return`<button class="${c}" data-e="yanit" data-i="${i}" ${y?'disabled':''}>${x[0]}${y&&!x[1]&&x[3]?`<small class="etiket ${x[3]}">${TUR[x[3]][2]}</small>`:''}</button>`}).join('')+'</div>';
@@ -51,9 +112,29 @@ function soruHtml(k,y,ek){
  return`<h3>${k.s}</h3>${o}`;
 }
 const G={
-giris:()=>`<h1>GastroCase</h1><p>${VAKA.length} sanal hasta, ${ROT.length} rotasyon. Hastayla konuşun, muayene edin, tetkik isteyin, dozu hesaplayın, kararınızı verin.</p><button class="ana" data-e="ev">Kliniğe girin</button><p class="kucuk">Asistan hekimler için gastroenteroloji ve hepatoloji simülatörü. Hastalar kurgudur.</p>`,
+tanitim:()=>`<h1>GastroCase</h1><p>${VAKA.length} sanal hasta, ${ROT.length} rotasyon. Hastayla konuşun, muayene edin, tetkik isteyin, dozu hesaplayın, kararınızı verin.</p><button class="ana" data-e="kapi">Kliniğe girin</button><p class="kucuk">Asistan hekimler için gastroenteroloji ve hepatoloji simülatörü. Hastalar kurgudur.</p>`,
+giris(){const f=S.form,yuk=self.GVUygulama&&!self.GVUygulama.ayrik;
+ const form=!f?'':f==='asistan'?`<form class="rolform" data-f="asistan"><h3>Asistan girişi</h3><label>Ad soyad<input id="fAd" maxlength="100" autocomplete="name" value="${esc(PROF?.rol==='asistan'?PROF.ad||'':'')}"></label><label>Öğrenci / asistan no (isteğe bağlı)<input id="fNo" maxlength="30" inputmode="numeric" autocomplete="off" value="${esc(PROF?.rol==='asistan'?PROF.no||'':'')}"></label><div class="sira"><button class="ana">Kliniğe gir</button><button type="button" data-e="formkapat">Vazgeç</button></div></form>`
+  :f==='uzman'?`<form class="rolform" data-f="uzman"><h3>Uzman / öğretim üyesi girişi</h3><label>Unvan ve ad soyad<input id="fAd" maxlength="100" required autocomplete="name" placeholder="Örneğin Doç. Dr. Ad Soyad" value="${esc(PROF?.rol==='uzman'?PROF.ad||'':'')}"></label><div class="sira"><button class="ana">Kliniğe gir</button><button type="button" data-e="formkapat">Vazgeç</button></div></form>`
+  :`<form class="rolform" data-f="yonetici"><h3>Yönetici girişi</h3>${localStorage.getItem('gastrocase-pin')?'<label>PIN<input id="fPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required></label>':'<label>Bu cihaz için PIN belirleyin (isteğe bağlı)<input id="fPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>'}<p class="kucuk">PIN yalnız bu cihazdaki paneli kapatır; gerçek bir güvenlik önlemi değildir. Veriler sunucuya gitmez.</p><p class="kucuk" id="fUyari" role="alert"></p><div class="sira"><button class="ana">Panele gir</button><button type="button" data-e="formkapat">Vazgeç</button></div></form>`;
+ return`<div class="kapi"><div class="kapi-sol"><h1>GastroCase</h1><p>Sanal gastroenteroloji vaka simülatörü</p>
+ <div class="baglar"><button class="bag" data-e="misafir">Misafir olarak dene</button>${yuk?'<button class="bag" data-e="yukle">Uygulamayı yükle</button>':''}</div><p class="kucuk" id="yukleIpucu" hidden></p>
+ <div class="tema" role="group" aria-label="Görünüm">${[['light','Açık','☀'],['dark','Koyu','☾'],['oto','Otomatik','◐']].map(([k,a,i])=>`<button data-e="tema" data-i="${k}" aria-pressed="${TEMA===k}"><span aria-hidden="true">${i}</span> ${a}</button>`).join('')}</div>
+ <div class="muzik"><button data-e="muzik" aria-pressed="${Muzik.acik}"><span aria-hidden="true">♫</span> ${Muzik.acik?'Müziği kapat':'Müziği aç'}</button><input id="ses" type="range" min="0" max="1" step="0.05" value="${Muzik.ses}" aria-label="Müzik sesi"></div></div>
+ <div class="kapi-sag"><h2>Nasıl giriyorsunuz?</h2>${PROF&&PROF.rol!=='misafir'&&!f?`<p class="devam">Son giriş: <b>${ROLAD[PROF.rol]}${PROF.ad?', '+esc(PROF.ad):''}</b> <button class="ana" data-e="devam">Devam et</button></p>`:''}
+ <div class="kartlar">${ROLLER.map(([k,a,d,ic])=>`<button class="kart k-${k}" data-e="rol" data-i="${k}" aria-pressed="${f===k}"><span class="ik">${ikon(ic)}</span><span><b>${a}</b><small>${d}</small></span></button>`).join('')}</div>${form}
+ <p class="kucuk">Giriş için hesap gerekmez. Ad, numara ve sonuçlar yalnız bu cihazda saklanır; hiçbir sunucuya gönderilmez.</p></div></div>${alt}`},
+incele(){const l=oku(INC,[]);return`<div>${anaD}</div><h2>İncelemelerim</h2><p>Vaka sonunda bıraktığınız notlar bu cihazda saklanır. Dosyayı indirip yöneticiye gönderin.</p>
+ <div class="sira"><button class="ana" data-e="incindir" ${l.length?'':'disabled'}>İnceleme dosyasını indir (${l.length})</button></div>
+ ${l.length?`<div class="liste">${l.map((x,i)=>`<div class="not n-${x.tur}"><b>${INTUR[x.tur]}</b> · ${esc(x.vakaAd)} <span class="kucuk">(${rotAd(x.rot)}, ${new Date(x.tarih).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})})</span><p>${esc(x.metin)||'<i>Not yok</i>'}</p><button data-e="incsil" data-i="${i}">Sil</button></div>`).join('')}</div>`:'<p class="kucuk">Henüz inceleme yok. Bir vakayı bitirince sonuç ekranının altında inceleme kutusu çıkar.</p>'}`},
+yonetim(){const y=oku(YON,{k:[],i:[]}),rs=ROT.map(r=>r[1]);
+ return`<div>${anaD}</div><h2>Yönetici paneli</h2><p>Öğrencilerin gönderdiği karne dosyalarını ve uzmanların inceleme dosyalarını seçin. Dosyalar yalnız bu cihazda okunur ve saklanır.</p>
+ <label class="dosya"><span class="ana">Dosya seç (karne ya da inceleme, CSV)</span><input id="yDosya" type="file" accept=".csv,text/csv" multiple></label><p class="kucuk" id="yDurum" role="status"></p>
+ <h3>Öğrenciler (${y.k.length})</h3>${y.k.length?`<div class="tablo"><table><thead><tr><th>Ad soyad</th><th>No</th><th>Karne tarihi</th><th>Çözülen</th><th>Ortalama</th>${rs.map(r=>`<th>${r}</th>`).join('')}<th></th></tr></thead><tbody>${y.k.map((k,i)=>`<tr><td>${esc(k.ad||'Adsız')}</td><td>${esc(k.no)}</td><td>${esc(k.tarih)}</td><td>${esc(k.cozulen)}</td><td>${esc(k.ort)}</td>${rs.map(r=>`<td>${esc(k.rot?.[r]??'')}</td>`).join('')}<td><button data-e="ysil" data-i="k${i}" aria-label="Sil">×</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="kucuk">Henüz karne dosyası yok.</p>'}
+ <h3>Uzman notları (${y.i.length})</h3>${y.i.length?`<div class="tablo"><table><thead><tr><th>Uzman</th><th>Tür</th><th>Vaka</th><th>Rotasyon</th><th>Not</th><th>Tarih</th><th></th></tr></thead><tbody>${y.i.map((x,i)=>`<tr><td>${esc(x.ad)}</td><td>${esc(x.tur)}</td><td>${esc(x.vaka)}</td><td>${esc(x.rot)}</td><td>${esc(x.metin)}</td><td>${esc(x.tarih)}</td><td><button data-e="ysil" data-i="i${i}" aria-label="Sil">×</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="kucuk">Henüz inceleme dosyası yok.</p>'}
+ <div class="sira"><button class="ana" data-e="yindir" ${y.k.length+y.i.length?'':'disabled'}>Sınıf özetini indir</button><button data-e="ytemizle" ${y.k.length+y.i.length?'':'disabled'}>${S.sil?'Emin misiniz? Tablo silinir':'Tabloyu temizle'}</button></div>`},
 ev(){const p=toplam(),i=RUTBE.findLastIndex(r=>p>=r[0]),n=RUTBE[i+1];
- return`<div class="ust"><h2>${RUTBE[i][1]}</h2><b>${p} puan</b></div><div class="rutbe"><div class="olc"><i style="width:${n?100*(p-RUTBE[i][0])/(n[0]-RUTBE[i][0]):100}%"></i></div><p class="kucuk">${n?`${n[1]} düzeyine ${n[0]-p} puan kaldı. `:''}${cozulen(VAKA)}/${VAKA.length} vaka çözüldü. İlerleme yalnız bu tarayıcıda saklanır.</p></div>
+ return`<div class="profil"><span>${ROLAD[PROF?.rol||'misafir']}${PROF?.ad?': <b>'+esc(PROF.ad)+'</b>':''}</span>${PROF?.rol==='uzman'?`<button data-e="incele">İncelemelerim (${oku(INC,[]).length})</button>`:''}${PROF?.rol==='yonetici'?'<button data-e="yonetim">Yönetici paneli</button>':''}<button data-e="cikis">Giriş ekranı</button></div><div class="ust"><h2>${RUTBE[i][1]}</h2><b>${p} puan</b></div><div class="rutbe"><div class="olc"><i style="width:${n?100*(p-RUTBE[i][0])/(n[0]-RUTBE[i][0]):100}%"></i></div><p class="kucuk">${n?`${n[1]} düzeyine ${n[0]-p} puan kaldı. `:''}${cozulen(VAKA)}/${VAKA.length} vaka çözüldü. İlerleme yalnız bu tarayıcıda saklanır.</p></div>
  <h3>Rotasyonunuzu seçin</h3><div class="rot">${ROT.map(r=>{const l=VAKA.filter(v=>v.rot===r[0]);return`<button data-e="rot" data-i="${r[0]}"><span><b>${r[1]}</b><small>${r[2]}</small></span><em>${cozulen(l)}/${l.length}</em></button>`}).join('')}</div>
  <div class="sira"><button class="ana" data-e="karma">Karma tur</button><button data-e="sinav">10 soruluk sınav</button><button data-e="arsiv">Vaka arşivi</button><button data-e="karne">Karnem</button><button data-e="kural">Altın kurallar</button><button data-e="kaynak">Kaynaklar</button>${trSes()?`<button data-e="ses" aria-pressed="${ses}">Hasta sesi: ${ses?'açık':'kapalı'}</button>`:''}</div>${alt}`},
 rot(){const l=VAKA.filter(v=>v.rot===S.rot),r=ROT.find(x=>x[0]===S.rot);return`<div>${anaD}</div><h2>${r[1]}</h2><p>${r[2]}</p>${vakaListe(l)}<h3>Altın kurallar</h3><ul>${KURAL[S.rot].map(x=>`<li>${x}</li>`).join('')}</ul>${alt}`},
@@ -63,7 +144,7 @@ karne(){const l=ROT.map(r=>{const v=VAKA.filter(x=>x.rot===r[0]),c=v.filter(x=>x
  return`<div>${anaD}</div><h2>Karnem</h2><p>${z?`En çok çalışmanız gereken rotasyon: <b>${z[0]}</b> (ortalama ${z[1]}).`:'Henüz vaka çözmediniz. İlk vakadan sonra rotasyon ortalamalarınız burada görünür.'}</p><div class="cub" style="grid-template-columns:minmax(0,150px) minmax(0,1fr) 40px">${l.map(x=>`<span>${x[0]}</span><div class="olc"><i style="width:${x[1]||0}%"></i></div><em>${x[1]??'–'}</em>`).join('')}</div>${self.GVKarne?.html?.()??''}<div><button data-e="sil">${S.sil?'Emin misiniz? Tüm ilerleme silinir':'İlerlemeyi sıfırla'}</button></div>`},
 kural:()=>`<div>${anaD}</div><h2>Altın kurallar</h2>${ROT.map(r=>`<div><h3>${r[1]}</h3><ul>${KURAL[r[0]].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}`,
 kaynak:()=>`<div>${anaD}</div><h2>Kaynaklar</h2><p>Vakalar bu yayınların önerilerine göre kurgulandı. Uygulamadan önce güncel sürümü ve ülke ruhsatını kontrol edin.</p>${kayListe(Object.keys(KAYNAK))}<p>Ders kitabı: Sleisenger ve Fordtran’s Gastrointestinal and Liver Disease, 12. baskı, Elsevier, 2026. İlgili bölüm numarası her vakanın sonundadır.</p><p>İlaç ve tedavi için Kayaalp, Tıbbi Farmakoloji (13. baskı, 2012); tanısal yaklaşım için Stern, Cifu ve Altkorn, Semptomdan Tanıya İç Hastalıkları (4. baskı, 2022) kullanıldı. Kitaplar güncel kılavuzla çeliştiğinde kılavuz esas alındı.</p>`,
-sinav(){const s=S.sinav;if(s.n>=s.q.length){const d=s.y.filter(y=>y.ok).length;return`<div>${anaD}</div><h2>Sınav bitti</h2><p class="puan">${d}/${s.q.length}</p><p>${d>=8?'Çok iyi. Yanlış yaptığınız rotasyona bir vaka daha ekleyin.':'Yanlışlarınızın geçtiği vakaları baştan çözün:'}</p>${vakaListe([...new Set(s.q.filter((_,i)=>!s.y[i].ok).map(q=>q[0]))].map(i=>VAKA.find(v=>v.id===i)))}<div><button class="ana" data-e="sinav">Yeni sınav</button></div>`}
+sinav(){const s=S.sinav;if(s.n>=s.q.length){const d=s.y.filter(y=>y.ok).length;return`<div>${anaD}</div><h2>Sınav bitti</h2><p class="puan">${d}/${s.q.length}</p><p>${d>=8?'Çok iyi. Yanlış yaptığınız rotasyona bir vaka daha ekleyin.':'Yanlışlarınızın geçtiği vakaları baştan çözün:'}</p>${sinavDokum(s)}${vakaListe([...new Set(s.q.filter((_,i)=>!s.y[i].ok).map(q=>q[0]))].map(i=>VAKA.find(v=>v.id===i)))}<div><button class="ana" data-e="sinav">Yeni sınav</button></div>`}
  const[id,ki]=s.q[s.n],v=VAKA.find(x=>x.id===id),y=s.y[s.n];return`<div class="ust">${anaD}<b>Soru ${s.n+1}/${s.q.length}</b></div><p class="kucuk">${rotAd(v.rot)}. ${v.yas} yaş, ${v.cins==='K'?'kadın':'erkek'}. ${v.tani}.</p>${soruHtml(v.k[ki],y,'s')}${y?'<div><button class="ana" data-e="sinavileri">Devam</button></div>':''}`},
 vaka(){const v=vk(),ai=ADIM.findIndex(a=>a[0]===S.adim);
  const bas=`<div class="ust"><button data-e="ev">Vakadan çık</button><span class="kucuk">${rotAd(v.rot)}</span></div><div class="adim">${ADIM.map((a,i)=>`<span class="${i<=ai?'on':''}" ${i===ai?'aria-current="step"':''}>${a[1]}</span>`).join('')}</div>`;
@@ -71,18 +152,25 @@ vaka(){const v=vk(),ai=ADIM.findIndex(a=>a[0]===S.adim);
  if(S.adim==='h'||S.adim==='m'){const h=S.adim==='h';return bas+`<h2>${h?`${v.ad}, ${v.yas}`:'Neyi muayene edersiniz?'}</h2><p>${h?'Sorularınızı seçin. Kilit soruları atlamak puan kaybettirir, ilgisiz her soru 1 puan götürür.':'Kararınızı değiştirecek bölgeleri seçin.'}</p><div class="liste">${v[S.adim].map((x,i)=>S.ac[S.adim].includes(i)?`<button class="acik" disabled><b>${x[0]}</b><span>${x[1]}</span></button>`:`<button data-e="ac" data-i="${i}">${x[0]}</button>`).join('')}</div>${ileri(h?'Muayeneye geç':'Tetkiklere geç')}`}
  if(S.adim==='t')return bas+`<h2>Hangi tetkikler?</h2><p>Gerekli olanları işaretleyip birlikte isteyin. Gereksiz her istem 3, hastaya zarar verebilecek her istem 7 puan götürür.</p><div class="liste">${v.t.map((x,i)=>S.ac.t.includes(i)?`<button class="acik${x[2]<0?' tuz '+(x[3]||'g'):''}" disabled><b>${x[0]}</b><span>${x[1]}</span>${x[2]<0?`<small class="etiket ${x[3]||'g'}">${x[3]==='z'?'Zararlı istem: bu hastada istenmemeli':'Gereksiz istem'}</small>`:''}</button>`:`<button class="${S.sec.includes(i)?'sec':''}" aria-pressed="${S.sec.includes(i)}" data-e="sec" data-i="${i}">${x[0]}</button>`).join('')}</div><div class="sira"><button data-e="iste" ${S.sec.length?'':'disabled'}>Seçilenleri iste (${S.sec.length})</button><button class="ana" data-e="ileri" ${S.ac.t.length?'':'disabled'}>Kararlara geç</button></div>`;
  if(S.adim==='k'){const y=S.yan[S.kn];return bas+`<p class="kucuk">Karar ${S.kn+1}/${v.k.length}. Şıklar arasında gereksiz ve bu hastada zararlı olanlar da var.</p>${soruHtml(v.k[S.kn],y,v.id)}${y?`<div><button class="ana" data-e="karileri">${S.kn+1<v.k.length?'Sonraki karar':'Sonucu gör'}</button></div>`:''}`}
- const p=puanla(v),kac=['h','m','t'].flatMap(b=>v[b].filter((x,i)=>x[2]>0&&!S.ac[b].includes(i)).map(x=>x[0])),zt=v.t.filter((x,i)=>x[2]<0&&S.ac.t.includes(i)),zk=S.yan.map((y,n)=>y&&!y.ok&&v.k[n].o?v.k[n].o[y.i]:null).filter(o=>o&&o[3]);
- const za=[...zt.filter(x=>x[3]==='z').map(x=>`${x[0]} (tetkik)`),...zk.filter(o=>o[3]==='z').map(o=>`${o[0]}: ${o[2]}`)],ge=[...zt.filter(x=>x[3]!=='z').map(x=>`${x[0]} (tetkik)`),...zk.filter(o=>o[3]==='g').map(o=>`${o[0]}: ${o[2]}`)];
+ const p=puanla(v);
  const soru=`Gastroenteroloji asistanıyım. Kurgusal eğitim vakası: ${v.yas} yaşında ${v.cins==='K'?'kadın':'erkek'}, tanı: ${v.tani}. Bu konunun yönetimini güncel kılavuzlarla, kaynak ve yıl belirterek kısaca anlat.`;
  return bas+`<h2>${v.tani}</h2><div class="sira" style="align-items:center;gap:24px"><p class="puan">${p.top}</p><p>100 üzerinden<br><b>${p.top>=85?'Çok iyi':p.top>=65?'Yeterli':'Yeniden çözün'}</b></p></div><div class="cub">${[['Öykü',p.h,15],['Muayene',p.m,15],['Tetkik',p.t,25],['Karar',p.k,45]].map(x=>`<span>${x[0]}</span><div class="olc"><i style="width:${100*x[1]/x[2]}%"></i></div><em>${x[1]}/${x[2]}</em>`).join('')}</div>
- ${kac.length?`<div><h3>Atladığınız kilit noktalar</h3><ul>${kac.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}${za.length?`<div class="ozet z"><h3>Zararlı seçimleriniz</h3><ul>${za.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}${ge.length?`<div class="ozet g"><h3>Gereksiz seçimleriniz</h3><ul>${ge.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}<div><h3>Bu vakadan kalanlar</h3><ul>${v.ders.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>Kaynaklar</h3>${kayListe(v.kay)}</div>
+ ${dokumHtml(v,p)}${PROF?.rol==='uzman'?incKutu(v):''}<div><h3>Bu vakadan kalanlar</h3><ul>${v.ders.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>Kaynaklar</h3>${kayListe(v.kay)}</div>
  <div class="sira"><button class="ana" data-e="karma">Sıradaki hasta</button><button data-e="basla" data-i="${v.id}">Yeniden çöz</button><a class="dugme" style="text-decoration:none" rel="noopener" href="https://claude.ai/new?q=${encodeURIComponent(soru)}">Uzmana danış (Claude)</a></div>`}
 };
+function sinavDokum(s){const pay=100/s.q.length,l=s.q.map(([id,ki],n)=>{const v=VAKA.find(x=>x.id===id),k=v.k[ki],y=s.y[n];if(!y||y.ok)return'';
+ const sec=k.o?k.o[y.i][0]:`${y.d} ${k.birim}`,ned=k.o?`${k.o[y.i][2]} Doğrusu: ${k.o.find(x=>x[1])[0]}. ${k.o.find(x=>x[1])[2]}`:k.no,tu=k.o?k.o[y.i][3]||'yanlis':'yanlis';
+ return`<li class="k-${tu}"><b class="eksi">−${sayi(pay)}</b> <span class="etk">Soru ${n+1}, ${KTUR[tu]}</span> ${k.s}<br><span class="kucuk">Seçiminiz: ${esc(sec)}</span><br><span class="kucuk">${ned}</span></li>`}).join('');
+ const d=s.y.filter(y=>y&&y.ok).length;return`<div class="dokum"><h3>Puan dökümü</h3>${l?`<ul>${l}</ul>`:'<p>Hiç puan kesilmedi.</p>'}<p class="toplam">100 üzerinden <b>${Math.round(d*pay)}</b>: her soru ${sayi(pay)} puan.</p></div>`}
+const incKutu=v=>{const o=oku(INC,[]).filter(x=>x.vakaId===v.id);return`<div class="incele-kutu"><h3>Uzman incelemesi</h3><p class="kucuk">Bu vaka için notunuz bu cihazda saklanır; İncelemelerim ekranından dosya olarak gönderilir.${o.length?` Bu vakaya ${o.length} notunuz var.`:''}</p>
+ <div class="tema" role="radiogroup" aria-label="İnceleme türü">${Object.entries(INTUR).map(([k,a])=>`<button data-e="intur" data-i="${k}" aria-pressed="${S.intur===k}">${a}</button>`).join('')}</div>
+ <textarea id="inMetin" rows="3" maxlength="2000" placeholder="Hangi adımda ne düzeltilmeli? Kaynak ya da öneri yazın.">${esc(S.inmetin||'')}</textarea><div class="sira"><button class="ana" data-e="inkaydet" ${S.intur?'':'disabled'}>Notu kaydet</button></div><p class="kucuk" role="status">${S.inok?'Not kaydedildi.':''}</p></div>`};
 const kayListe=l=>`<ul>${l.map(k=>k.startsWith('s:')?`<li>Sleisenger ve Fordtran, 12. baskı (2026), ${k.slice(2)}. bölüm</li>`:(KAYNAK[k][1]?`<li>${KAYNAK[k][0]} (<a rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/${KAYNAK[k][1]}/">PubMed</a>)</li>`:`<li>${KAYNAK[k][0]}</li>`)).join('')}</ul>`;
 const vakaListe=l=>`<div class="liste">${l.map(v=>`<button class="sat" data-e="basla" data-i="${v.id}"><span><b>${v.ad}, ${v.yas}</b><small>${v.sik}</small></span><em>${v.id in kayit?kayit[v.id]+' puan':''}</em></button>`).join('')||'<p>Eşleşen vaka yok.</p>'}</div>`;
 
 function ciz(tepe){
- document.body.classList.toggle('giris',S.g==='giris');pano.innerHTML=G[S.g]();
+ document.body.classList.toggle('giris',S.g==='giris');document.body.classList.toggle('tanitim',S.g==='tanitim');pano.innerHTML=G[S.g]();
+ if(S.g==='tanitim'&&!ciz.z)ciz.z=setTimeout(()=>{if(S.g==='tanitim')git('giris')},matchMedia('(prefers-reduced-motion:reduce)').matches?900:2600);
  const h=$('#hud');h.hidden=S.g!=='vaka';
  if(S.g==='vaka'){const v=vk(),[a,r]=hal(S.denge);h.innerHTML=`<div class="vit">${[['KB',v.v[0]],['Nabız',v.v[1]],['SpO₂',v.v[2]+'%'],['Ateş',String(v.v[3]).replace('.',',')],['Solunum',v.v[4]]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div><div><span class="kucuk" style="color:#fff">Hastanın durumu: <b>${a}</b></span><div class="olc"><i style="width:${S.denge}%;background:${r}"></i></div></div>`}else soyle('');
  self.GV={g:S.g,v:S.g==='vaka'?vk():null,denge:S.denge,adim:S.adim};dispatchEvent(new Event('gv'));
@@ -97,6 +185,19 @@ function yanitla(y){
 const E={
  ev:()=>git('ev'),rot:i=>git('rot',{rot:i}),arsiv:()=>git('arsiv'),karne:()=>git('karne'),kural:()=>git('kural'),kaynak:()=>git('kaynak'),
  ses(){ses=!ses;ciz()},
+ kapi:()=>git('giris'),misafir(){PROF={rol:'misafir'};yazK('gastrocase-profil',PROF);git('ev')},devam:()=>git(PROF?.rol==='yonetici'&&localStorage.getItem('gastrocase-pin')?'giris':'ev',PROF?.rol==='yonetici'&&localStorage.getItem('gastrocase-pin')?{form:'yonetici'}:{}),
+ rol(i){S.form=S.form===i?null:i;ciz();pano.querySelector('.rolform input')?.focus()},formkapat(){S.form=null;ciz()},cikis:()=>git('giris'),
+ tema(i){TEMA=i;yazK('gastrocase-tema',i);temaUygula(i);ciz()},
+ muzik(){Muzik.acik?Muzik.durdur():Muzik.baslat();ciz()},
+ yukle(){const b=document.querySelector('[data-yukle="ac"]');if(b){b.click();return}const p=$('#yukleIpucu');p.hidden=false;p.textContent=self.GVUygulama?.ios?'Safari’de Paylaş simgesine, sonra “Ana Ekrana Ekle”ye dokunun.':'Tarayıcı menüsünde “Uygulamayı yükle” ya da “Ana ekrana ekle”yi seçin.'},
+ incele:()=>git('incele'),yonetim:()=>git('yonetim'),
+ intur(i){S.intur=i;S.inmetin=$('#inMetin')?.value||'';S.inok=0;ciz();$('.incele-kutu')?.scrollIntoView({block:'nearest'})},
+ inkaydet(){const v=vk(),l=oku(INC,[]);l.push({vakaId:v.id,vakaAd:v.tani,rot:v.rot,tur:S.intur,metin:($('#inMetin')?.value||'').trim(),tarih:new Date().toISOString(),ad:PROF?.ad||''});yazK(INC,l.slice(-3000));S.intur=null;S.inmetin='';S.inok=1;ciz();$('.incele-kutu')?.scrollIntoView({block:'nearest'})},
+ incsil(i){const l=oku(INC,[]);l.splice(+i,1);yazK(INC,l);ciz()},
+ incindir(){const l=oku(INC,[]),t=new Date();indir(`gastrocase-inceleme-${dosyaAdi(PROF?.ad)}-${t.toISOString().slice(0,10)}.csv`,csv([['GastroCase uzman incelemesi'],['Uzman',PROF?.ad||''],['Oluşturulma',t.toLocaleString('tr-TR')],[],['Tarih','Tür','Vaka kimliği','Vaka','Rotasyon','Not'],...l.map(x=>[new Date(x.tarih).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}),INTUR[x.tur],x.vakaId,x.vakaAd,rotAd(x.rot),x.metin])]))},
+ ysil(i){const y=oku(YON,{k:[],i:[]});y[i[0]].splice(+i.slice(1),1);yazK(YON,y);ciz()},
+ ytemizle(){if(!S.sil){S.sil=1;return ciz()}yazK(YON,{k:[],i:[]});S.sil=0;ciz()},
+ yindir(){const y=oku(YON,{k:[],i:[]}),rs=ROT.map(r=>r[1]);indir(`gastrocase-sinif-ozeti-${new Date().toISOString().slice(0,10)}.csv`,csv([['GastroCase sınıf özeti'],[],['Ad soyad','No','Karne tarihi','Çözülen','Ortalama',...rs],...y.k.map(k=>[k.ad,k.no,k.tarih,k.cozulen,k.ort,...rs.map(r=>k.rot?.[r]??'')]),[],['Uzman','Tür','Vaka','Rotasyon','Not','Tarih'],...y.i.map(x=>[x.ad,x.tur,x.vaka,x.rot,x.metin,x.tarih])]))},
  sil(){if(!S.sil){S.sil=1;return ciz()}kayit={};sakla();self.GVKarne?.sil?.();S.sil=0;ciz()},
  basla(i){const v=VAKA.find(x=>x.id===i);git('vaka',{id:i,denge:v.denge});soyle(v.sik)},
  karma(){const o=S.id,k=VAKA.filter(v=>!(v.id in kayit)&&v.id!==o),h=k.length?k:VAKA.filter(v=>v.id!==o);E.basla(h[Math.random()*h.length|0].id)},
@@ -111,15 +212,27 @@ const E={
 };
 const aktifSinav=()=>{const[a,b]=S.sinav.q[S.sinav.n];return VAKA.find(v=>v.id===a).k[b]};
 pano.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b&&!b.disabled)E[b.dataset.e](b.dataset.i)});
-pano.addEventListener('submit',e=>{e.preventDefault();const d=$('#doz').value.trim();
+pano.addEventListener('submit',async e=>{const fo=e.target.closest('.rolform');if(fo){e.preventDefault();const f=fo.dataset.f,ad=($('#fAd')?.value||'').trim();
+ if(f==='asistan'){PROF={rol:'asistan',ad,no:($('#fNo')?.value||'').trim()};yazK('gastrovaka-ogrenci',{ad:PROF.ad,no:PROF.no})}
+ else if(f==='uzman')PROF={rol:'uzman',ad};
+ else{const pin=$('#fPin').value.trim(),kay=localStorage.getItem('gastrocase-pin');if(kay){if(await ozet(pin)!==kay){$('#fUyari').textContent='PIN tutmadı.';return}}else if(pin)localStorage.setItem('gastrocase-pin',await ozet(pin));PROF={rol:'yonetici',ad:'Yönetici'}}
+ yazK('gastrocase-profil',PROF);return git(f==='yonetici'?'yonetim':'ev')}}, true);
+pano.addEventListener('submit',e=>{if(e.target.closest('.rolform'))return;e.preventDefault();const d=$('#doz').value.trim();
  // Türkçe yazım: "9.000" bin ayırıcı, "0,5" ondalık
  const n=/^\d{1,3}(\.\d{3})+$/.test(d)?+d.replace(/\./g,''):/^\d+([.,]\d+)?$/.test(d)?+d.replace(',','.'):NaN;
  if(!isFinite(n)){$('#dozuyari').textContent='Yalnızca sayı yazın, örneğin 0,5 ya da 100.';return}
  const k=S.g==='sinav'?aktifSinav():vk().k[S.kn];yanitla({d,ok:n>=k.doz[0]-1e-9&&n<=k.doz[1]+1e-9})});
-pano.addEventListener('input',e=>{if(e.target.id!=='ara')return;const q=e.target.value.toLocaleLowerCase('tr');$('#sonuc').innerHTML=vakaListe(VAKA.filter(v=>[v.ad,v.sik,rotAd(v.rot)].join(' ').toLocaleLowerCase('tr').includes(q)))});
+pano.addEventListener('input',e=>{if(e.target.id==='ses'){Muzik.ayarla(+e.target.value);return}if(e.target.id==='inMetin'){S.inmetin=e.target.value;return}if(e.target.id!=='ara')return;const q=e.target.value.toLocaleLowerCase('tr');$('#sonuc').innerHTML=vakaListe(VAKA.filter(v=>[v.ad,v.sik,rotAd(v.rot)].join(' ').toLocaleLowerCase('tr').includes(q)))});
+pano.addEventListener('change',async e=>{if(e.target.id!=='yDosya')return;const y=oku(YON,{k:[],i:[]});let nk=0,ni=0,hata=0;
+ for(const f of e.target.files){try{const R=csvOku(await f.text()),bas=(R[0]||[])[0]||'',kv=k=>(R.find(r=>r[0]===k)||[])[1]||'';
+  if(bas==='GastroCase karnesi'){const ri=R.findIndex(r=>r[0]==='Rotasyon'),rot={};if(ri>=0)for(let j=ri+1;j<R.length&&R[j][0];j++)rot[R[j][0]]=R[j][3]||'';
+   const k={ad:kv('Ad soyad'),no:kv('Öğrenci no'),tarih:kv('Oluşturulma'),cozulen:kv('Çözülen vaka'),ort:kv('Ortalama en iyi puan'),rot};const es=y.k.findIndex(x=>x.ad===k.ad&&x.no===k.no&&x.tarih===k.tarih);if(es>=0)y.k[es]=k;else y.k.push(k);nk++}
+  else if(bas==='GastroCase uzman incelemesi'){const ad=kv('Uzman'),hi=R.findIndex(r=>r[0]==='Tarih'&&r[1]==='Tür');if(hi>=0)for(const r of R.slice(hi+1))if(r[0]&&!y.i.some(x=>x.ad===ad&&x.tarih===r[0]&&x.vaka===r[3]&&x.metin===r[5])){y.i.push({ad,tarih:r[0],tur:r[1],vaka:r[3],rot:r[4],metin:r[5]});ni++}}
+  else hata++}catch{hata++}}
+ y.k.sort((a,b)=>String(a.ad).localeCompare(String(b.ad),'tr'));yazK(YON,y);ciz();$('#yDurum').textContent=`${nk} karne, ${ni} uzman notu eklendi.${hata?` ${hata} dosya tanınmadı (yalnız GastroCase karne ve inceleme dosyaları).`:''}`});
 self.speechSynthesis?.addEventListener?.('voiceschanged',()=>{if(S.g==='ev')ciz()});
 const hot=self.claude?.hot;hot?.snapshot?.(()=>S);
 // Açılış ekranı beklemeden çizilir; kayıtlı durum gelirse ve kullanıcı henüz ilerlemediyse geri yüklenir.
-const ac=d=>{if(d?.g&&S.g==='giris'){S={...BOS(),...d};ciz()}};
+const ac=d=>{if(d?.g&&d.g!=='tanitim'&&(S.g==='tanitim'||S.g==='giris')){S={...BOS(),...d};ciz()}};
 ciz();if(hot?.ready)hot.ready(ac);else ac(hot?.data);
 }

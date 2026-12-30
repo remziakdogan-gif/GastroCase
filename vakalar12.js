@@ -44,7 +44,7 @@ VAKA.push(
   ['Klaritromisinli standart üçlü tedavi 7 gün; kontrol testine gerek yok',0,'Direnç yüksekken başarı düşüktür; süre kısadır ve eradikasyonun doğrulanması zorunludur.']]}],
  tani:'İkili antiplatelet tedavi alan, ülser kanaması öyküsü olan hastada GİS kanama profilaksisi; H. pylori pozitifliği',ders:['İkili antiplatelet alan ve GİS kanama öyküsü olan hastaya PPI verilir; antiplatelet kesilmez.','Klopidogrelle pantoprazol tercih edilir; omeprazol ve esomeprazolden kaçınılır.','Ülser öyküsünde H. pylori aranır, tedavi edilir ve eradikasyon doğrulanır.'],kay:['konsa_ppidapt','hp','antikoag']},
 
-{id:'gebereflu',rot:'kons',lvl:1,ad:'Büşra Hanım',yas:29,cins:'K',sik:'Yirmi sekiz haftalık gebeyim; göğsüm yanıyor, geceleri ağzıma acı su geliyor.',v:['112/70',88,99,36.7,16],denge:88,
+{id:'gebereflu',rot:'kons',lvl:1,ad:'Zuhal Hanım',yas:29,cins:'K',sik:'Yirmi sekiz haftalık gebeyim; göğsüm yanıyor, geceleri ağzıma acı su geliyor.',v:['112/70',88,99,36.7,16],denge:88,
  h:[['Yanma ne zaman artıyor?','Yemekten sonra ve yatınca. Akşam geç yediğimde uyuyamıyorum.',1],
  ['Yutma güçlüğü, kusma, kilo kaybı ya da siyah dışkı var mı?','Hiçbiri yok; kilom gebeliğe uygun artıyor.',1],
  ['Baş ağrısı, görme bulanıklığı ya da sağ üst karında ağrı var mı?','Yok; ağrım yalnız göğüs kemiğimin arkasında yanma şeklinde.',1],
@@ -96,7 +96,7 @@ VAKA.push(
  {s:'Karın grafisinde çekum çapı kaç cm’yi aşarsa perforasyon riski belirgin artar?',doz:[12,12],birim:'cm',ok:'Doğru: çekum çapı 12 cm’yi aşınca perforasyon riski belirgin artar; acil dekompresyon ve cerrahi görüş gerekir.',no:'Eşik 12 cm’dir; 7 cm’lik çekum şimdilik güvenli sınırda ama seri grafiyle izlenir.'}],
  tani:'Klozapine bağlı gastrointestinal hipomotilite ve fekal tıkaç (antikolinerjiklerle ağırlaşmış)',ders:['Klozapin alan hastada kabızlık ölümcül olabilir; ileus ve iskemi açısından ciddiye alın.','Antikolinerjikleri kesin; klozapin kararını psikiyatriyle verin.','Düzenli ozmotik ve uyarıcı laksatif verin; lif ve opioidlerden kaçının.'],kay:['konsa_klozapin','kabiz','acpo']},
 
-{id:'safraasidi',rot:'kons',lvl:1,ad:'Melek Hanım',yas:45,cins:'K',sik:'Safra kesemi aldırdığımdan beri sulu ishalim geçmiyor.',v:['118/74',78,99,36.6,14],denge:84,
+{id:'safraasidi',rot:'kons',lvl:1,ad:'Elçin Hanım',yas:45,cins:'K',sik:'Safra kesemi aldırdığımdan beri sulu ishalim geçmiyor.',v:['118/74',78,99,36.6,14],denge:84,
  h:[['İshal ne zaman başladı, nasıl?','Dört ay önce, ameliyattan birkaç hafta sonra. Günde 4-6 kez, sulu; özellikle yemekten sonra sıkıştırıyor.',1],
  ['Dışkıda kan, ateş ya da kilo kaybı var mı?','Kan ve ateş yok, kilom sabit.',1],
  ['Ameliyat sonrası antibiyotik kullandınız mı?','Ameliyat günü tek doz almışım; sonra kullanmadım.',1],
@@ -208,7 +208,7 @@ VAKA.push(
  {s:'25 mm adenom (yüksek derece displazi) en blok çıkarıldı. İzlem kolonoskopisi kaç yıl sonra yapılır?',doz:[3,3],birim:'yıl',ok:'Doğru: 10 mm ve üzeri ya da yüksek derece displazili adenom çıkarıldıysa izlem kolonoskopisi 3 yıl sonra yapılır.',no:'Yüksek riskli adenomda izlem 3 yıldır; parça parça çıkarılan 20 mm üzeri polipte ise 3-6 ayda yer kontrolü gerekir.'}],
  tani:'Streptococcus gallolyticus aort kapak endokarditi; çıkan kolonda yüksek derece displazili tübülovillöz adenom, demir eksikliği anemisi',ders:['S. gallolyticus bakteriyemisi ya da endokarditinde, yakınma olmasa da kolonoskopi yapın.','Kolonoskopiyi hasta stabilleşince aynı yatışta yapın; ek profilaksi gerekmez.','Yüksek riskli adenom çıkarıldıysa izlem 3 yıl sonradır.'],kay:['konsa_ie','polip','tarama']},
 
-{id:'tbhepato',rot:'kons',lvl:2,ad:'Ebru Hanım',yas:52,cins:'K',sik:'Verem ilaçlarına başladıktan sonra midem bulanıyor, hiçbir şey yiyemiyorum.',v:['114/70',90,97,37.2,16],denge:58,sari:1,
+{id:'tbhepato',rot:'kons',lvl:2,ad:'Yasemin Hanım',yas:52,cins:'K',sik:'Verem ilaçlarına başladıktan sonra midem bulanıyor, hiçbir şey yiyemiyorum.',v:['114/70',90,97,37.2,16],denge:58,sari:1,
  h:[['İlaçlara ne zaman başladınız?','Üç hafta önce; izoniazid, rifampisin, pirazinamid ve etambutol.',1],
  ['İdrar renginiz ya da göz akınız değişti mi?','İdrarım koyulaştı; rifampisin kırmızı yapıyor diye düşündüm.',1],
  ['Ateş ya da ağrı için başka ilaç alıyor musunuz?','Ateş için günde üç dört kez parasetamol 500 mg.',1],
@@ -445,7 +445,7 @@ VAKA.push(
  {s:'İnfüzyonun 12. saatinde karında defans, laktat 8 mmol/L. Yaklaşım?',o:[['Acil laparotomi, nekrotik segment rezeksiyonu ve 24-48 saatte ikinci bakış',1,'Peritonit bulgusu bağırsak nekrozudur. Sınırdaki bağırsak canlılığı ikinci bakış ameliyatıyla yeniden değerlendirilir.'],['Papaverin infüzyonunu sürdürüp laparotomiyi 24 saat ertelemek',0,'Nekroz ve peritonit varken medikal tedaviyi sürdürmek ölümü artırır.','z'],['Karar için önce yeniden BT anjiyografi çekmek',0,'Klinik peritonit cerrahi endikasyondur; yeni görüntüleme gecikme demektir.','g'],['Rezeksiyon sonrası primer anastomozla kapatıp ikinci bakış planlamamak',0,'Okluzif olmayan iskemide iskemi ilerleyebilir; ikinci bakış ve gerekirse geçici açık karın önerilir.']]}],
  tani:'Kalp cerrahisi sonrası okluzif olmayan mezenter iskemi (NOMI), bağırsak nekrozuna ilerleyen',ders:['Vazopresör alan, düşük debili hastada açıklanamayan laktat artışı ve karın şişliği NOMI’dir; BT anjiyografi geciktirilmez.','Tedavinin temeli debiyi artırmak ve vazokonstriktörleri azaltmaktır; vazopresin iskemiyi derinleştirir.','İntraarteryel papaverin 30-60 mg/saat; peritonitte acil laparotomi ve ikinci bakış.'],kay:['ami','stmez']},
 
-{id:'cvidgiardia',rot:'kons',lvl:3,ad:'Filiz Hanım',yas:34,cins:'K',sik:'Bir yıldır neredeyse her gün sulu ishal oluyorum, şişkinlik var ve sekiz kilo verdim.',v:['108/70',88,98,36.9,16],denge:60,
+{id:'cvidgiardia',rot:'kons',lvl:3,ad:'Nur Hanım',yas:34,cins:'K',sik:'Bir yıldır neredeyse her gün sulu ishal oluyorum, şişkinlik var ve sekiz kilo verdim.',v:['108/70',88,98,36.9,16],denge:60,
  h:[['Sık enfeksiyon geçirir misiniz?','Her kış sinüzit oluyorum, son üç yılda iki kez zatürre geçirdim, hastanede yattım.',1],
  ['Dışkınız nasıl, kan ya da yağ var mı?','Sulu, kötü kokulu, köpüklü; kan yok.',1],
  ['Daha önce çölyak tetkiki yapıldı mı?','Kan testi yapıldı, negatif dediler.',1],

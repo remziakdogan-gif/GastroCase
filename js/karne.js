@@ -41,7 +41,11 @@
       ...ROT.map(r => { const l = VAKA.filter(v => v.rot === r[0]), c = l.filter(v => v.id in enIyi); return [r[1], c.length, l.length, ort(c.map(v => enIyi[v.id]))]; }), [],
       ['Tarih', 'Tür', 'Vaka', 'Rotasyon', 'Puan', 'Öykü', 'Muayene', 'Tetkik', 'Karar', 'Doğru karar', 'Karar sayısı', 'Atlanan kilit noktalar', 'Gereksiz istemler'],
       ...den.map(d => { const k = d.kararlar || []; return [t(d.tarih), d.tur === 'sinav' ? 'Sınav' : 'Vaka', d.vakaAd, rotAd(d.rot), d.puan?.top, d.puan?.h, d.puan?.m, d.puan?.t, d.puan?.k,
-        k.filter(x => x.ok).length, k.length, (d.atlanan || []).join(' | '), (d.gereksiz || []).join(' | ')]; })
+        k.filter(x => x.ok).length, k.length, (d.atlanan || []).join(' | '), (d.gereksiz || []).join(' | ')]; }), [],
+      ['Puan dökümü: kesilen her puan ve nedeni'], ['Tarih', 'Tür', 'Vaka', 'Bölüm', 'Kesinti türü', 'Soru, tetkik ya da muayene', 'Seçim', 'Doğrusu', 'Kesilen puan', 'Neden'],
+      ...den.flatMap(d => d.tur === 'sinav'
+        ? (d.kararlar || []).filter(x => !x.ok).map(x => [t(d.tarih), 'Sınav', d.vakaAd, 'Soru', 'Yanlış', x.s, x.y, x.dogru || '', x.p ?? '', x.neden || ''])
+        : (d.kesinti || []).map(x => [t(d.tarih), 'Vaka', d.vakaAd, x.b, ({ atla: 'Atlandı', g: 'Gereksiz', z: 'Zararlı', yanlis: 'Yanlış' })[x.tur] || '', x.ne, x.sec || '', '', x.p, x.neden]))
     ];
     const ad = ('gastrocase-karne-' + (o.no || o.ad || 'ogrenci') + '-' + simdi.toISOString().slice(0, 10)).toLocaleLowerCase('tr').replace(/[^a-z0-9ğüşıöç-]+/g, '-');
     return new File(['\ufeff' + L.map(satir).join('\r\n')], ad + '.csv', { type: 'text/csv' });

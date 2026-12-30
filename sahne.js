@@ -1,4 +1,5 @@
-// 3B sahne: girişte hastanenin endoskopi ünitesi (işlemdeki hasta ve hekim), vakada aynı odada hasta başı.
+// 3B sahne: tanıtımda hastanenin endoskopi ünitesi (işlemdeki hasta ve hekim), giriş ekranında hastanenin dışı
+// (yamaçta kiremit renkli bloklar, önde çay bahçesi, arkada deniz ve dağlar), vakada endoskopi odasında hasta başı.
 const yer=document.getElementById('sahne');
 try{
 const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js');
@@ -81,9 +82,48 @@ function lumen(s){const w=288,h=198,cx=w/2+Math.sin(s*.6)*14,cy=h/2+Math.cos(s*.
  lc.fillStyle='#ffffffaa';lc.beginPath();lc.ellipse(w*.32,h*.3,9,4,-.5,0,7);lc.fill();lc.restore();
  lc.fillStyle='#fff';lc.font='bold 13px Figtree,sans-serif';lc.fillText('GİS-1',10,18);lcT.needsUpdate=true}
 
+// --- Hastanenin dışı (giriş ekranı): stilize, ucuz geometri; pencere, çay ve araçlar tek çizimde (InstancedMesh) ---
+let dis=null;const disH=new T.Vector3(-3,6,4);
+function disKur(){
+ const S=new T.Scene();S.background=new T.Color('#dce8ee');S.fog=new T.Fog('#dce8ee',70,190);dis=S;
+ S.add(new T.HemisphereLight('#f6f9ff','#6c7d55',1.8));const gn=new T.DirectionalLight('#fff0d8',2.3);gn.position.set(-30,40,30);S.add(gn);
+ kut(S,600,.1,260,mat('#86aecb',{roughness:.25,metalness:.1}),0,-3.2,-170);
+ const dm=mat('#a9bcc2',{flatShading:true});for(const[x,z,r,h]of[[-95,-150,34,16],[-62,-160,26,11],[-128,-140,30,14],[-30,-175,22,7],[90,-185,36,9]]){const c=kap(S,new T.ConeGeometry(r,h,7),dm,x,h/2-3.2,z);c.scale.z=.45}
+ kut(S,240,.4,62,mat('#79a35a'),0,-.2,-1);
+ // yamaç ve çay bahçesi: önde aşağı inen sıralar
+ kut(S,240,.4,40,mat('#6d9650'),0,-5,40).rotation.x=-.26;
+ const ce=[];for(let r=0;r<12;r++)for(let x=-70;x<=70;x+=1.7){const z=20+r*2.15,y=-1.2-r*.58+Math.sin(x*.21+r)*.08;ce.push([x+(r%2)*.8,y,z,.95+Math.sin(x*3.1+r*7)*.12])}
+ const cay=new T.InstancedMesh(new T.SphereGeometry(1,8,6),mat('#3e7135',{roughness:.95}),ce.length),m4=new T.Matrix4(),q=new T.Quaternion(),sc=new T.Vector3(),po=new T.Vector3();
+ ce.forEach(([x,y,z,k],i)=>{cay.setMatrixAt(i,m4.compose(po.set(x,y,z),q,sc.set(1.05*k,.62*k,.9*k)))});S.add(cay);
+ // otopark, yollar, korkuluk
+ kut(S,40,.06,9,mat('#a7a39f'),-18,.02,11);kut(S,110,.06,3,mat('#8f8b88'),5,.03,16.5);kut(S,110,.5,.12,mat('#e8e4e0'),5,.3,18.2);
+ const tugla=mat('#b96f5e'),tugla2=mat('#c68373'),cati=mat('#a1443a'),gri=mat('#cdc6c0'),pen=[];
+ function blok(x,z,w,d,kat,m,catiVar=true){const h=kat*1.15;kut(S,w,h,d,m,x,h/2,z);kut(S,w+.3,.25,d+.3,mat('#d9cfc8'),x,h,z);
+  if(catiVar){const c=kap(S,new T.ConeGeometry(1,1,4),cati,x,h+Math.min(w,d)*.17+.12,z);c.rotation.y=Math.PI/4;c.scale.set((w+.6)/Math.SQRT2,Math.min(w,d)*.34,(d+.6)/Math.SQRT2)}
+  for(let k=0;k<kat;k++){const y=.75+k*1.15;for(let u=-w/2+1;u<=w/2-.9;u+=1.45)pen.push([x+u,y,z+d/2+.02,0]);for(let u=-d/2+1;u<=d/2-.9;u+=1.6){pen.push([x-w/2-.02,y,z+u,1]);pen.push([x+w/2+.02,y,z+u,1])}}}
+ blok(-30,3,16,10,3,tugla);blok(-17,4,10,11,4,gri,false);blok(-9,-2,9,9,8,tugla);blok(1.5,-7,12,10,9,tugla);blok(-1,5,11,8,3,tugla2);blok(11,-1,9,12,8,tugla);blok(18,-3,4,10,7,gri,false);blok(25.5,-1,11,10,6,tugla);
+ kut(S,1.4,2.2,1.4,mat('#8a5246'),3,12.6,-9);
+ const pg=new T.InstancedMesh(new T.BoxGeometry(.8,.85,.06),mat('#3a4652',{roughness:.3,metalness:.25}),pen.length);
+ pen.forEach(([x,y,z,yan],i)=>{q.setFromAxisAngle(sc.set(0,1,0),yan?Math.PI/2:0);pg.setMatrixAt(i,m4.compose(po.set(x,y,z),q,sc.set(1,1,1)))});S.add(pg);
+ // giriş saçağı (beyaz çerçeve) ve levha
+ const by=mat('#f4f1ee');for(const x of[-21,-17,-13])kut(S,.25,3,.25,by,x,1.5,10.5);kut(S,9,.25,4.5,by,-17,3.1,8.7);for(let x=-21;x<=-13;x+=1)kut(S,.12,.4,4.5,by,x,3.35,8.7);
+ const[lv,lvT]=tuval(512,64);const yaz=()=>{lv.fillStyle='#f7f3ef';lv.fillRect(0,0,512,64);lv.fillStyle='#8c1d4f';lv.font='800 34px Gabarito,Figtree,sans-serif';lv.textBaseline='middle';lv.fillText('GASTROCASE EĞİTİM HASTANESİ',18,34);lvT.needsUpdate=true};yaz();document.fonts?.ready?.then(yaz);
+ kap(S,new T.PlaneGeometry(8,1),new T.MeshBasicMaterial({map:lvT}),-17,4.2,9.6+1.2);
+ // araçlar: renkli gövdeler tek çizimde
+ const ar=[];for(let i=0;i<9;i++)ar.push([-35+i*2.6,8.6,0]);for(let i=0;i<8;i++)ar.push([-33.7+i*2.6,13,0]);ar.push([-6,14.6,1]);
+ const renk=['#e9e9ec','#c8323a','#2d4a8a','#f2c744','#59606b','#ffffff','#9aa3ad','#1f2a33'];
+ const gv=new T.InstancedMesh(new T.BoxGeometry(1.4,.7,2.6),mat('#ffffff',{roughness:.45}),ar.length),ust=new T.InstancedMesh(new T.BoxGeometry(1.25,.5,1.4),mat('#2b3640',{roughness:.3}),ar.length);
+ ar.forEach(([x,z,yon],i)=>{q.setFromAxisAngle(sc.set(0,1,0),yon?Math.PI/2:0);gv.setMatrixAt(i,m4.compose(po.set(x,.45,z),q,sc.set(1,1,1)));ust.setMatrixAt(i,m4.compose(po.set(x,1,z),q,sc.set(1,1,1)));gv.setColorAt(i,new T.Color(renk[i%renk.length]))});S.add(gv,ust);
+ kut(S,2.4,2.4,8,mat('#f2c744'),-27,1.3,6.6);kut(S,2.45,.8,7.8,mat('#3a4652'),-27,1.9,6.6);
+ // ağaçlar ve aydınlatma direkleri
+ const yap=mat('#4f8a3f',{flatShading:true}),gvd=mat('#6b4a33');for(const[x,z,k]of[[33,6,1.3],[36,-4,1.6],[-40,-2,1.5],[-39,8,1.2],[8,12,1],[16,11,1.1],[30,12,1]]){kut(S,.3,1.6*k,.3,gvd,x,.8*k,z);kap(S,new T.IcosahedronGeometry(1.4*k,0),yap,x,2.2*k,z)}
+ for(let x=-36;x<=-2;x+=8){kut(S,.12,4,.12,metal,x,2,10.8);kut(S,.8,.12,.25,metal,x+.3,4,10.8)}
+}
+function disKare(s){const t=Math.tan(kam.fov*Math.PI/360),d=Math.max((kam.aspect<1?50:84)/2/(t*kam.aspect),34/2/t);dis.fog.near=d*1.1;dis.fog.far=d+170;if(kam.far!==d+260){kam.far=d+260;kam.updateProjectionMatrix()}const a=az.matches?-.22:-.22+Math.sin(s*.07)*.12;
+ kam.position.set(disH.x+Math.sin(a)*d*.95,disH.y+d*.24,disH.z+Math.cos(a)*d*.95);kam.lookAt(disH)}
 const SARI=new Set(['sbp','aih','kolanjit','pankreas','alf','hrs']),ASIT=new Set(['sbp','hrs']);
 let G=self.GV||{g:'giris'};const saglam=new T.Color('#e8b08e'),soluk=new T.Color('#e9d3c8'),sari=new T.Color('#e3bb4f');
-function uygula(){G=self.GV||G;const v=G.v,giris=G.g==='giris',asitli=v&&(v.asit||ASIT.has(v.id));
+function uygula(){G=self.GV||G;const v=G.v,giris=G.g==='tanitim',asitli=v&&(v.asit||ASIT.has(v.id));
  for(const p of kisi)p.visible=!!v||giris;for(const p of yardim)p.visible=giris;
  if(v){ten.color.copy(saglam).lerp(soluk,Math.max(0,1-G.denge/75)*.9);if((v.sari||SARI.has(v.id))){ten.color.lerp(sari,.6);akg.color.set('#f2d65a')}else akg.color.set('#fff');
   sac.color.set(v.yas>=62?'#d8cfd0':'#3a2520');uzun.visible=v.cins==='K';karin.scale.set(1,asitli?1.15:.6,asitli?1.15:.95);
@@ -92,18 +132,21 @@ function uygula(){G=self.GV||G;const v=G.v,giris=G.g==='giris',asitli=v&&(v.asit
  boy()}
 let W=1,H=1;
 function boy(){W=Math.max(1,yer.clientWidth);H=Math.max(1,yer.clientHeight);R.setSize(W,H);kam.aspect=W/H;
- // Giriş ekranında yazıya yer aç: genişte sahne sağa, dikey ekranda yukarı kayar
- if(G.g==='giris'&&W/H>1.2)kam.setViewOffset(W,H,-W*.14,0,W,H);else if(G.g==='giris'&&W/H<.9)kam.setViewOffset(W,H,0,H*.2,W,H);else kam.clearViewOffset();kam.updateProjectionMatrix()}
+ // Tanıtımda yazıya yer aç: genişte sahne sağa, dikey ekranda yukarı kayar. Giriş ekranında alttaki panele yer açmak için hastane yukarı kayar.
+ if(G.g==='giris')kam.setViewOffset(W,H,0,H*(W/H<.9?.3:.25),W,H);
+ else if(G.g==='tanitim'&&W/H>1.2)kam.setViewOffset(W,H,-W*.14,0,W,H);else if(G.g==='tanitim'&&W/H<.9)kam.setViewOffset(W,H,0,H*.2,W,H);else kam.clearViewOffset();kam.updateProjectionMatrix()}
 // Kamera: hedef bölge görünür alana sığacak uzaklıkta durur (dar/dikey bölmede yarım görüntü kalmasın)
 const hedef=new T.Vector3(),kx={x:.2,y:1.3,d:6,a:.45};
-function kurgu(s){const giris=G.g==='giris',yak=G.v&&(G.adim==='h'||G.adim==='m');
+function kurgu(s){const giris=G.g==='tanitim',yak=G.v&&(G.adim==='h'||G.adim==='m');
  const gen=giris?4.6:yak?3.7:4.1,yuk=giris?3.2:2.7,cx=giris?.1:yak?0:.05,cy=giris?1.45:yak?1.25:1.35;
  const t=Math.tan(kam.fov*Math.PI/360),d=Math.max(gen/2/(t*kam.aspect),yuk/2/t)+.6;
  const a=giris?.42+Math.sin(s*.08)*.22:.14;
  const k=giris?.02:.06;kx.x+=(cx-kx.x)*k;kx.y+=(cy-kx.y)*k;kx.d+=(d-kx.d)*k;kx.a+=(a-kx.a)*k;
  kam.position.set(kx.x+Math.sin(kx.a)*kx.d,kx.y+.75+Math.sin(s*.3)*.03,Math.cos(kx.a)*kx.d);hedef.set(kx.x,kx.y,-.2);kam.lookAt(hedef)}
 let sonEk=-1e9,ilk=true;
-function kare(ms){const s=az.matches?6:ms/1000,giris=G.g==='giris';
+function kare(ms){const s=az.matches?6:ms/1000,giris=G.g==='tanitim';
+ if(G.g==='giris'){if(!dis)disKur();disKare(s);R.render(dis,kam);if(ilk){ilk=false;R.domElement.style.transition='opacity .5s';R.domElement.style.opacity=1}return}
+ if(kam.far!==60){kam.far=60;kam.updateProjectionMatrix()}
  kurgu(s);if(az.matches){kx.x=giris?.1:.15;}
  const so=Math.sin(s*Math.PI*2*(G.v?.v[4]||14)/60);gov.scale.set(1+.03*so,1,1+.045*so);
  if(G.v){bas.rotation.y=Math.sin(s*.5)*.15-.75;const kir=(s%4.2)<.13?.1:1;goz.forEach(g=>g.scale.y=kir*(g.userData.k||1))}
@@ -112,6 +155,6 @@ function kare(ms){const s=az.matches?6:ms/1000,giris=G.g==='giris';
  if(ms-sonEk>66||az.matches){sonEk=ms;iz(s);lumen(s)}
  R.render(oda,kam);if(ilk){ilk=false;R.domElement.style.transition='opacity .5s';R.domElement.style.opacity=1}}
 addEventListener('gv',()=>{uygula();if(az.matches)kare(0)});addEventListener('resize',()=>{boy();if(az.matches)kare(0)});
-uygula();{const t=Math.tan(kam.fov*Math.PI/360);kx.d=Math.max(4.6/2/(t*kam.aspect),3.2/2/t)+.6}
+uygula();(self.requestIdleCallback||setTimeout)(()=>{try{if(!dis)disKur()}catch(e){console.warn(e)}},{timeout:2500});{const t=Math.tan(kam.fov*Math.PI/360);kx.d=Math.max(4.6/2/(t*kam.aspect),3.2/2/t)+.6}
 if(az.matches)kare(0);else R.setAnimationLoop(t=>{if(document.hidden)return;try{kare(t)}catch(e){R.setAnimationLoop(null);console.warn('3B sahne durdu.',e)}});
 }catch(e){console.warn('3B sahne açılamadı, düz arka planla devam ediliyor.',e)}

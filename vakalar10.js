@@ -12,7 +12,7 @@ Object.assign(KAYNAK,{
 });
 KURAL.nobet.push('Kusma sonrası az hematemezde Glasgow-Blatchford ≤1 ise ayaktan izleyin.','Yaşlıda taşma ishaline antidiyareik vermeden önce rektal tuşe yapın.');
 VAKA.push(
-{id:'mallory',rot:'nobet',lvl:1,ad:'Tarık Bey',yas:34,cins:'E',sik:'Gece çok kustum, en son kusmamda bir iki yudum kadar kan geldi.',v:['128/80',104,98,36.9,16],denge:78,
+{id:'mallory',rot:'nobet',lvl:1,ad:'Mahmut Bey',yas:34,cins:'E',sik:'Gece çok kustum, en son kusmamda bir iki yudum kadar kan geldi.',v:['128/80',104,98,36.9,16],denge:78,
  h:[['Kusma nasıl başladı?','Dün akşam arkadaşlarla çok içtim. Gece boyunca belki on kez kustum; önce yediklerim, sonra sarı su geldi.',1],
  ['Kan ne zaman ve ne kadar geldi?','Son öğürmelerde bir iki yudum kadar parlak kırmızı kan geldi. O zamandan beri olmadı.',1],
  ['Dışkınız siyahlaştı mı, bayıldınız mı?','Hayır, dışkım normal. Bayılmadım, yalnız biraz halsizim.',1],
@@ -108,7 +108,7 @@ VAKA.push(
   ['Ağrısı geçse de bir hafta içinde anoskopiyle birlikte rutin tam kolonoskopi planlamak',0,'40 yaş altında, alarm bulgusu olmayan hastada rutin kolonoskopi gerekmez.','g']]}],
  tani:'Trombozlu dış hemoroid (48 saatlik)',ders:['Trombozlu dış hemoroid muayeneyle tanınır; görüntüleme ve acil kolonoskopi gerekmez.','İlk 72 saatte eksizyon ağrıyı hızlı giderir; 72 saatten sonra konservatif tedavi seçilir.','Dış hemoroide bant ligasyonu yapılmaz; basit insizyon yerine eksizyon yapılır.'],kay:['anorek']},
 
-{id:'perianalapse',rot:'nobet',lvl:1,ad:'Oğuz Bey',yas:27,cins:'E',sik:'Üç gündür makatımın yanında zonklayan bir ağrı var, gece ateşlendim.',v:['124/78',96,99,37.7,17],denge:76,
+{id:'perianalapse',rot:'nobet',lvl:1,ad:'Ufuk Bey',yas:27,cins:'E',sik:'Üç gündür makatımın yanında zonklayan bir ağrı var, gece ateşlendim.',v:['124/78',96,99,37.7,17],denge:76,
  h:[['Ağrı nasıl başladı, nasıl seyrediyor?','Üç gün önce hafif başladı, giderek arttı. Şimdi zonkluyor; oturmak ve öksürmek ağrıtıyor.',1],
  ['Son aylarda ishal, karın ağrısı ya da kilo kaybı oldu mu?','Dört aydır ara ara günde 4-5 kez yumuşak dışkılıyorum, 5 kilo verdim. Ağzımda sık aft çıkıyor.',1],
  ['Daha önce aynı bölgede apse ya da akıntı oldu mu?','Hayır, ilk kez.',1],
@@ -163,7 +163,7 @@ VAKA.push(
   ['Her ay rutin direkt grafi ve kolonoskopiyle dışkı yükünü izlemek',0,'Rutin görüntüleme ve endoskopi yinelemeyi önlemez; klinik izlem ve laksatif düzeni yeterlidir.','g']]}],
  tani:'Opioid ve antikolinerjik ilaç ilişkili fekal impaksiyon; taşma ishali, idrar retansiyonu ve deliryum',ders:['Yaşlıda yeni başlayan sızıntı tarzı ishalde önce rektal tuşe yapın; antidiyareik zararlıdır.','Distal impaksiyonda önce manuel boşaltma ve lavman, sonra ozmotik laksatif; böbrek yetmezliğinde fosfat lavmanından kaçının.','Deliryumda impaksiyon ve idrar retansiyonunu arayın; opioid ve antikolinerjik ilaçları gözden geçirin.'],kay:['nobeta_fi','kabiz']},
 
-{id:'nsaiigastrit',rot:'nobet',lvl:1,ad:'Nihat Bey',yas:58,cins:'E',sik:'İki saattir midemin üstünde yanma var, biraz da terledim.',v:['148/88',90,98,36.6,16],denge:80,
+{id:'nsaiigastrit',rot:'nobet',lvl:1,ad:'Bülent Cahit Bey',yas:58,cins:'E',sik:'İki saattir midemin üstünde yanma var, biraz da terledim.',v:['148/88',90,98,36.6,16],denge:80,
  h:[['Yanma ne zaman başladı, neyle ilişkili?','İki saat önce akşam yemeğinden sonra başladı. Midemin üstünde, yakıcı. Göğsüme ya da koluma yayılmıyor gibi.',1],
  ['Hangi ilaçları kullanıyorsunuz?','Diz ağrım için üç haftadır günde iki kez naproksen. Bir de tansiyon ve şeker ilacım var.',1],
  ['Eforla göğüs ağrısı ya da nefes darlığı oluyor mu, sigara içer misiniz?','Son haftalarda merdivende biraz nefesim daralıyor, yaşlılıktan sandım. Otuz yıldır sigara içiyorum.',1],
@@ -358,7 +358,7 @@ VAKA.push(
   ['Duodenumdaki defekti endoskopik klipsle kapatıp greft ve stent grefte hiç dokunmamak',0,'Duodenal defekt kapatılsa da enfekte greft ve fistül zemini sürer.']]}],
  tani:'İkincil aortoenterik fistül (aort grefti ile duodenum 3. kısmı arasında), öncü kanama ve greft enfeksiyonu',ders:['Aort grefti olan hastada her GİS kanaması aksi kanıtlanana kadar aortoenterik fistüldür.','Kendiliğinden duran ilk kanama öncü kanamadır; normal endoskopi fistülü dışlamaz.','Stent greft köprüdür; kesin tedavi enfekte greftin çıkarılmasıdır.'],kay:['nobetb_greft','nvugib']},
 
-{id:'inferiormi',rot:'nobet',lvl:3,ad:'Güler Hanım',yas:76,cins:'K',sik:'Sabahtan beri midem bulanıyor, mide ağzımda bir yanma ve ağırlık var.',v:['96/60',48,95,36.6,20],denge:40,
+{id:'inferiormi',rot:'nobet',lvl:3,ad:'Ümran Hanım',yas:76,cins:'K',sik:'Sabahtan beri midem bulanıyor, mide ağzımda bir yanma ve ağırlık var.',v:['96/60',48,95,36.6,20],denge:40,
  h:[['Yakınma ne zaman, nasıl başladı?','Sabah kalktıktan bir saat sonra başladı, dört saattir geçmiyor. Bir kez kustum.',1],
  ['Yanma bir yere yayılıyor mu, yemekle ilgisi var mı?','Yemekle ilgisi yok. Çeneme ve iki kürek kemiğimin arasına vuruyor gibi.',1],
  ['Terleme, nefes darlığı ya da baş dönmesi oldu mu?','Soğuk soğuk terledim, ayağa kalkınca başım döndü.',1],
@@ -390,7 +390,7 @@ VAKA.push(
   ['Göğüs ağırlığı sürdüğü için nitrogliserin infüzyonu başlatıp kan basıncını saatlik izlemek',0,'Nitrat sağ ventrikül enfarktüsünde hipotansiyonu ağırlaştırır.','z']]}],
  tani:'Sağ ventrikül tutulumlu inferior ST yükselmeli miyokard enfarktüsü (epigastrik yakınmayla başvuru)',ders:['Diyabetik yaşlıda epigastrik yanma ve bulantı, aksi kanıtlanana kadar kalp kökenlidir: ilk 10 dakikada EKG.','Antasite yanıt kalp kökenli ağrıyı dışlamaz.','İnferior enfarktüste V4R çekin; sağ ventrikül tutulumunda nitrat ve diüretik vermeyin.'],kay:['nobetb_akd']},
 
-{id:'dka',rot:'nobet',lvl:3,ad:'Alper Bey',yas:19,cins:'E',sik:'Dünden beri karnım çok ağrıyor, durmadan kusuyorum, nefesim yetmiyor.',v:['102/62',124,98,37.1,30],denge:34,
+{id:'dka',rot:'nobet',lvl:3,ad:'Tayfun Bey',yas:19,cins:'E',sik:'Dünden beri karnım çok ağrıyor, durmadan kusuyorum, nefesim yetmiyor.',v:['102/62',124,98,37.1,30],denge:34,
  h:[['Bilinen hastalığınız ve kullandığınız ilaçlar?','On yaşımdan beri tip 1 şeker hastasıyım; kalem insülin kullanıyorum.',1],
  ['Son günlerde insülinlerinizi düzenli yaptınız mı?','Üç gündür boğazım ağrıyordu, iştahım yoktu; yemek yemediğim için insülinlerimi yapmadım.',1],
  ['Çok su içip sık idrara çıkıyor musunuz?','İki gündür çok susuyorum, sürekli idrara gidiyorum.',1],
@@ -422,7 +422,7 @@ VAKA.push(
   ['Glukozu daha hızlı normale indirmek için insülin infüzyonunun hızını iki katına çıkarmak',0,'Hızlı düşüş hipoglisemi, hipokalemi ve ozmotik dengesizlik riskini artırır.']]}],
  tani:'Diyabetik ketoasidoz (insülin atlanması ve üst solunum yolu enfeksiyonuyla tetiklenen) ve psödoperitonit',ders:['Ketoasidozdaki karın ağrısı ve defans sıvı ve insülinle saatler içinde geçer; asidoz düzeldiği halde süren ağrıda cerrahi neden arayın.','Hafif amilaz yükselmesi ketoasidozda sıktır, pankreatit demek değildir.','Potasyum 3,5 mmol/L’nin altındaysa insülinden önce potasyum verin.'],kay:['nobetb_dka']},
 
-{id:'tiflit',rot:'nobet',lvl:3,ad:'Nurten Hanım',yas:57,cins:'K',sik:'Kemoterapiden sonra titreyerek ateşim çıktı, karnımın sağ alt tarafı çok ağrıyor.',v:['104/64',118,96,38.8,22],denge:36,
+{id:'tiflit',rot:'nobet',lvl:3,ad:'Semra Hanım',yas:57,cins:'K',sik:'Kemoterapiden sonra titreyerek ateşim çıktı, karnımın sağ alt tarafı çok ağrıyor.',v:['104/64',118,96,38.8,22],denge:36,
  h:[['Hangi tedaviyi ne zaman aldınız?','Meme kanseri için dosetakselli kemoterapi aldım; son kür on gün önceydi.',1],
  ['Ateş ve ağrı ne zaman başladı?','Dün akşam titremeyle ateş çıktı; bu sabahtan beri sağ alt karnım ağrıyor, karnım şişti.',1],
  ['İshal ya da dışkıda kan var mı?','Günde beş altı kez sulu ishal oluyorum, kan görmedim.',1],

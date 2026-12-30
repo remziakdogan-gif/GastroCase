@@ -187,7 +187,7 @@ Object.assign(KAYNAK,{
 });
 KURAL.pol.push('Kronik ishalde önce ilaç listesi; açıklanamayan sekretuar ishalde laksatifi düşünün.','Demir eksikliği anemisinde negatif FIT endoskopiyi ertelemez.');
 VAKA.push(
-{id:'metforminishal',rot:'pol',lvl:2,ad:'Doğan Bey',yas:73,cins:'E',sik:'Üç aydır günde beş altı kez sulu ishal oluyorum, bıktım.',v:['134/78',82,97,36.7,16],denge:72,
+{id:'metforminishal',rot:'pol',lvl:2,ad:'Bora Bey',yas:73,cins:'E',sik:'Üç aydır günde beş altı kez sulu ishal oluyorum, bıktım.',v:['134/78',82,97,36.7,16],denge:72,
  h:[['İshal ne zaman başladı, öncesinde ilaçlarınızda değişiklik oldu mu?','Üç ay önce şeker ilacımın dozunu artırdılar; artık sabah akşam birer tane 1000 mg alıyorum. İshal ondan birkaç hafta sonra başladı.',1],
  ['Gece ishal için uyanıyor musunuz, dışkıda kan var mı?','Gece kalkmıyorum, kan görmedim.',1],
  ['Kilo kaybınız ya da ateşiniz oldu mu?','Kilom aynı, ateşim yok.',1],
@@ -249,7 +249,7 @@ VAKA.push(
   ['Kanama riskini azaltmak için antiagreganı kesip izlemek',0,'Antiagregan kesilmesi stent trombozu riskini artırır.','z']]}],
  tani:'Aterosklerotik kronik mezenter iskemi (çölyak trunkus ve SMA darlığı, İMA tıkalı)',ders:['Yemek sonrası ağrı, yemekten korkma ve kilo kaybı damar hastasında kronik mezenter iskemidir; dispepsi demeyin.','Doppler ile tarayın, BT anjiyografi ile tanı koyup girişimi planlayın.','Endovasküler tedaviden sonra belirti dönerse yeniden daralmayı arayın.'],kay:['polb_mez']},
 
-{id:'whipple',rot:'pol',lvl:3,ad:'Selim Bey',yas:54,cins:'E',sik:'Aylardır ishalim var, eklemlerim ağrıyor, 12 kilo verdim.',v:['104/66',92,97,37.6,16],denge:50,
+{id:'whipple',rot:'pol',lvl:3,ad:'Yalçın Bey',yas:54,cins:'E',sik:'Aylardır ishalim var, eklemlerim ağrıyor, 12 kilo verdim.',v:['104/66',92,97,37.6,16],denge:50,
  h:[['Eklem ağrılarınız ne zamandır var?','Yedi sekiz yıldır gezici eklem ağrılarım var; romatizma dendi. Dört ay önce iğne şeklinde biyolojik ilaç başlandı, ondan sonra ishal ve kilo kaybı arttı.',1],
  ['İshal nasıl?','Günde beş altı kez; yağlı, kokulu, sifona yapışan dışkı.',1],
  ['Ateş ya da gece terlemesi var mı?','Akşamları hafif ateşim oluyor.',1],
@@ -475,7 +475,7 @@ VAKA.push(
  {s:'Ameliyat 3 hafta sonra. Anemiyi düzeltmek için IV ferrik karboksimaltoz tek dozda en çok kaç mg verilebilir?',doz:[1000,1000],birim:'mg',ok:'Doğru: tek dozda en çok 1000 mg (20 mg/kg’ı aşmadan); kısa sürede oral demir yetersiz kalır.',no:'Doğrusu 1000 mg (en çok 20 mg/kg), haftada bir uygulanabilir.'}],
  tani:'Çekum adenokarsinomu ve demir eksikliği anemisi (FIT negatif)',ders:['Erkekte ve menopoz sonrası kadında demir eksikliği anemisi iki yönlü endoskopi gerektirir.','Negatif FIT, aralıklı kanayan sağ kolon kanserini dışlamaz.','Gastrit, küçük herni ya da H. pylori bulunması kolonoskopiden vazgeçirmez.'],kay:['dea','stdemir']},
 
-{id:'refraktercolyak',rot:'pol',lvl:3,ad:'Aysel Hanım',yas:56,cins:'K',sik:'Glutensiz diyete harfiyen uyuyorum ama ishal ve kilo kaybı yeniden başladı.',v:['108/68',90,97,37.0,16],denge:50,
+{id:'refraktercolyak',rot:'pol',lvl:3,ad:'Ruhsar Hanım',yas:56,cins:'K',sik:'Glutensiz diyete harfiyen uyuyorum ama ishal ve kilo kaybı yeniden başladı.',v:['108/68',90,97,37.0,16],denge:50,
  h:[['Tanınız nasıl konmuştu, diyetle düzelmiş miydiniz?','Altı yıl önce kan testi ve biyopsiyle kondu; diyetle bir yılda tamamen düzeldim. İki yıldır yeniden başladı.',1],
  ['Dışarıda yemek, hazır gıda ya da gluten bulaşma olasılığı var mı?','Dışarıda hiç yemiyorum; diyetisyenle her şeyi kontrol ettik.',1],
  ['Gece terlemesi, ateş ya da karın ağrısı var mı?','Gece terliyorum, karnım kramp gibi ağrıyor; dokuz kilo verdim.',1],
