@@ -1,4 +1,4 @@
-// GastroVaka oyun akışı. Durum S içindedir; ciz() ekranı S'den üretir.
+// GastroCase oyun akışı. Durum S içindedir; ciz() ekranı S'den üretir.
 {
 const $=q=>document.querySelector(q), pano=$('#pano');
 const BOS=()=>({g:'giris',id:null,ac:{h:[],m:[],t:[]},sec:[],adim:'h',kn:0,yan:[],denge:0,sinav:null,rot:null});
@@ -51,7 +51,7 @@ function soruHtml(k,y,ek){
  return`<h3>${k.s}</h3>${o}`;
 }
 const G={
-giris:()=>`<h1>GastroVaka</h1><p>${VAKA.length} sanal hasta, ${ROT.length} rotasyon. Hastayla konuşun, muayene edin, tetkik isteyin, dozu hesaplayın, kararınızı verin.</p><button class="ana" data-e="ev">Kliniğe girin</button><p class="kucuk">Asistan hekimler için gastroenteroloji ve hepatoloji simülatörü. Hastalar kurgudur.</p>`,
+giris:()=>`<h1>GastroCase</h1><p>${VAKA.length} sanal hasta, ${ROT.length} rotasyon. Hastayla konuşun, muayene edin, tetkik isteyin, dozu hesaplayın, kararınızı verin.</p><button class="ana" data-e="ev">Kliniğe girin</button><p class="kucuk">Asistan hekimler için gastroenteroloji ve hepatoloji simülatörü. Hastalar kurgudur.</p>`,
 ev(){const p=toplam(),i=RUTBE.findLastIndex(r=>p>=r[0]),n=RUTBE[i+1];
  return`<div class="ust"><h2>${RUTBE[i][1]}</h2><b>${p} puan</b></div><div class="rutbe"><div class="olc"><i style="width:${n?100*(p-RUTBE[i][0])/(n[0]-RUTBE[i][0]):100}%"></i></div><p class="kucuk">${n?`${n[1]} düzeyine ${n[0]-p} puan kaldı. `:''}${cozulen(VAKA)}/${VAKA.length} vaka çözüldü. İlerleme yalnız bu tarayıcıda saklanır.</p></div>
  <h3>Rotasyonunuzu seçin</h3><div class="rot">${ROT.map(r=>{const l=VAKA.filter(v=>v.rot===r[0]);return`<button data-e="rot" data-i="${r[0]}"><span><b>${r[1]}</b><small>${r[2]}</small></span><em>${cozulen(l)}/${l.length}</em></button>`}).join('')}</div>

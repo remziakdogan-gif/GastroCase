@@ -1,6 +1,6 @@
-// GastroVaka service worker: uygulamanın kendini telefona/bilgisayara yükleyebilmesi ve hızlı açılması için.
+// GastroCase service worker: uygulamanın kendini telefona/bilgisayara yükleyebilmesi ve hızlı açılması için.
 // Sitenin kendi dosyaları ve sürüm numaralı CDN dosyaları (three.js, yazı tipleri) önbelleğe alınır.
-const SURUM = 'd175d8449ccf';
+const SURUM = '8e94cde5b4a8';
 const DOSYALAR = ["./","ek.css","index.html","js/karne.js","js/pwa.js","manifest.webmanifest","oyun.js","sahne.js","simgeler/apple-touch-icon.png","simgeler/favicon-48.png","simgeler/simge-192.png","simgeler/simge-512.png","simgeler/simge-maskeli-512.png","stil.css","vakalar.js","vakalar2.js","vakalar3.js","vakalar4.js","vakalar5.js","vakalar6.js","vakalar7.js","vakalar8.js","vakalar9.js"];
 const ONBELLEK = 'gastrovaka-' + SURUM, CDN = 'gastrovaka-cdn';
 const CDN_ADRESLER = [/^https:\/\/cdn\.jsdelivr\.net\/npm\/three@/, /^https:\/\/fonts\.(googleapis|gstatic)\.com\//];

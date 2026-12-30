@@ -1,6 +1,6 @@
-# GastroVaka: GitHub'da yayınlama, paylaşma ve güncelleme
+# GastroCase: GitHub'da yayınlama, paylaşma ve güncelleme
 
-GastroVaka yalnız GitHub'da durur. Siteyi GitHub Pages yayınlar, güncellemeler depodan yapılır, öğrencilere tek bir bağlantı verilir. Giriş, şifre ve sunucu yoktur; ücret çıkmaz.
+GastroCase yalnız GitHub'da durur. Siteyi GitHub Pages yayınlar, güncellemeler depodan yapılır, öğrencilere tek bir bağlantı verilir. Giriş, şifre ve sunucu yoktur; ücret çıkmaz.
 
 ## Nasıl çalışır
 
@@ -18,7 +18,7 @@ Depo: `remziakdogan-gif/GastroCase`. Dosyalar deponun en üst düzeyinde durur; 
 
 **Kendiniz yüklemek isterseniz:**
 
-1. `gastrovaka-github-yukle.zip` dosyasını bilgisayarınızda açın.
+1. `gastrocase-github-yukle.zip` dosyasını bilgisayarınızda açın.
 2. Depoda **Add file → Upload files**'a basın, açılan **bütün dosya ve klasörleri** (js ve simgeler dahil) sürükleyin.
 3. **Commit changes**'e basın.
 

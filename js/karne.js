@@ -35,7 +35,7 @@
     const rotAd = r => (ROT.find(x => x[0] === r) || [r, r === 'karma' ? 'Karma sınav' : r])[1];
     const cozulen = VAKA.filter(v => v.id in enIyi);
     const L = [
-      ['GastroVaka karnesi'], ['Ad soyad', o.ad || ''], ['Öğrenci no', o.no || ''], ['Oluşturulma', t(simdi)],
+      ['GastroCase karnesi'], ['Ad soyad', o.ad || ''], ['Öğrenci no', o.no || ''], ['Oluşturulma', t(simdi)],
       ['Çözülen vaka', `${cozulen.length}/${VAKA.length}`], ['Ortalama en iyi puan', ort(cozulen.map(v => enIyi[v.id]))], [],
       ['Rotasyon', 'Çözülen', 'Toplam', 'Ortalama en iyi puan'],
       ...ROT.map(r => { const l = VAKA.filter(v => v.rot === r[0]), c = l.filter(v => v.id in enIyi); return [r[1], c.length, l.length, ort(c.map(v => enIyi[v.id]))]; }), [],
@@ -43,7 +43,7 @@
       ...den.map(d => { const k = d.kararlar || []; return [t(d.tarih), d.tur === 'sinav' ? 'Sınav' : 'Vaka', d.vakaAd, rotAd(d.rot), d.puan?.top, d.puan?.h, d.puan?.m, d.puan?.t, d.puan?.k,
         k.filter(x => x.ok).length, k.length, (d.atlanan || []).join(' | '), (d.gereksiz || []).join(' | ')]; })
     ];
-    const ad = ('gastrovaka-karne-' + (o.no || o.ad || 'ogrenci') + '-' + simdi.toISOString().slice(0, 10)).toLocaleLowerCase('tr').replace(/[^a-z0-9ğüşıöç-]+/g, '-');
+    const ad = ('gastrocase-karne-' + (o.no || o.ad || 'ogrenci') + '-' + simdi.toISOString().slice(0, 10)).toLocaleLowerCase('tr').replace(/[^a-z0-9ğüşıöç-]+/g, '-');
     return new File(['\ufeff' + L.map(satir).join('\r\n')], ad + '.csv', { type: 'text/csv' });
   }
 
@@ -54,7 +54,7 @@
     const b = e.target.closest('[data-k]'); if (!b) return;
     const f = karne();
     if (b.dataset.k === 'paylas' && navigator.canShare?.({ files: [f] })) {
-      try { await navigator.share({ files: [f], title: 'GastroVaka karnem', text: 'GastroVaka karnem' }); return; } catch (er) { if (er.name === 'AbortError') return; }
+      try { await navigator.share({ files: [f], title: 'GastroCase karnem', text: 'GastroCase karnem' }); return; } catch (er) { if (er.name === 'AbortError') return; }
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000); bildir('Karne dosyası indirildi: ' + f.name);

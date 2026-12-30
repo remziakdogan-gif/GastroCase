@@ -11,7 +11,7 @@
       if (ilk) { ilk = false; return; } // ilk kurulum, yenilemeye gerek yok
       if (yenilendi) return;
       // Vaka ya da sınav sürerken sayfa yenilenmez; ilerleme kaybolmasın.
-      if (['vaka', 'sinav'].includes(self.GV?.g)) { duyur('GastroVaka güncellendi. Vaka bitince sayfayı yenileyin.'); return; }
+      if (['vaka', 'sinav'].includes(self.GV?.g)) { duyur('GastroCase güncellendi. Vaka bitince sayfayı yenileyin.'); return; }
       yenilendi = true; location.reload();
     });
   }

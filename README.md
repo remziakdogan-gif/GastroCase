@@ -1,4 +1,4 @@
-# GastroVaka
+# GastroCase
 
 Türkçe gastroenteroloji ve hepatoloji sanal hasta simülatörü. GitHub Pages'te durur; telefon, tablet ve bilgisayarda çalışır, uygulama olarak yüklenebilir.
 
