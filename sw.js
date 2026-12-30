@@ -1,4 +1,5 @@
 // GastroCase service worker: uygulamanın kendini telefona/bilgisayara yükleyebilmesi ve hızlı açılması için.
+// GitHub Pages dosyaları 10 dk tarayıcı önbelleğinde tutar; yeni sürüm hemen gelsin diye istekler önbelleği atlar.
 // Sitenin kendi dosyaları ve sürüm numaralı CDN dosyaları (three.js, yazı tipleri) önbelleğe alınır.
 const SURUM = '8e94cde5b4a8';
 const DOSYALAR = ["./","ek.css","index.html","js/karne.js","js/pwa.js","manifest.webmanifest","oyun.js","sahne.js","simgeler/apple-touch-icon.png","simgeler/favicon-48.png","simgeler/simge-192.png","simgeler/simge-512.png","simgeler/simge-maskeli-512.png","stil.css","vakalar.js","vakalar2.js","vakalar3.js","vakalar4.js","vakalar5.js","vakalar6.js","vakalar7.js","vakalar8.js","vakalar9.js"];
@@ -6,7 +7,7 @@ const ONBELLEK = 'gastrovaka-' + SURUM, CDN = 'gastrovaka-cdn';
 const CDN_ADRESLER = [/^https:\/\/cdn\.jsdelivr\.net\/npm\/three@/, /^https:\/\/fonts\.(googleapis|gstatic)\.com\//];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(ONBELLEK).then(c => c.addAll(DOSYALAR)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(ONBELLEK).then(c => c.addAll(DOSYALAR.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('gastrovaka-') && k !== ONBELLEK && k !== CDN).map(k => caches.delete(k))))
@@ -18,13 +19,13 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin) {
     if (r.mode === 'navigate') {
       // Sayfalar: önce ağ (yeni sürüm hemen gelsin), ağ yoksa önbellek.
-      e.respondWith(fetch(r).then(y => { const k = y.clone(); caches.open(ONBELLEK).then(c => c.put(r, k)); return y; })
+      e.respondWith(fetch(r.url, { cache: 'no-cache' }).then(y => { const k = y.clone(); caches.open(ONBELLEK).then(c => c.put(r, k)); return y; })
         .catch(() => caches.match(r, { ignoreSearch: true }).then(y => y || caches.match('./'))));
       return;
     }
     // Diğer dosyalar: önbellekten hemen, arkada güncelle.
     e.respondWith(caches.open(ONBELLEK).then(c => c.match(r).then(y => {
-      const ag = fetch(r).then(z => { if (z.ok) c.put(r, z.clone()); return z; }).catch(() => y);
+      const ag = fetch(new Request(r, { cache: 'no-cache' })).then(z => { if (z.ok) c.put(r, z.clone()); return z; }).catch(() => y);
       return y || ag;
     })));
     return;
