@@ -34,3 +34,6 @@
 .nefes{transform-origin:400px 1150px;animation:nefes 4s ease-in-out infinite}.bas{transform-origin:400px 480px}.konus .hasta .bas{animation:konus .55s ease-in-out infinite}
 @media(max-width:860px){.kisi.hasta{height:36vh;bottom:-7vh;left:3vw}.kisi.hekim{height:60vh;bottom:auto;top:10vh;right:auto;left:-20vw}.kisi.misafir{height:52vh;top:17vh;bottom:auto;right:-26vw}body.tanitim::before{background:linear-gradient(0deg,#33091f 47%,#33091f00 60%)}}
 @media(prefers-reduced-motion:reduce){.kisi,.kisi *{animation:none!important}}
+/* Ses düğmeleri */
+.sesd{display:inline-flex;gap:6px}.sesd button{min-width:44px;min-height:44px;padding:8px;display:grid;place-items:center}.sesd button[aria-pressed=false]{opacity:.6}.ust .sesd{margin-inline-start:auto}.ust .kucuk{min-width:0}#soz{cursor:pointer}
+.ust:has(.sesd){flex-wrap:nowrap}.ust:has(.sesd) .kucuk{flex:1;text-align:end;line-height:1.25}

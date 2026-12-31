@@ -2,7 +2,7 @@
 {
 const $=q=>document.querySelector(q), pano=$('#pano');
 const BOS=()=>({g:'tanitim',id:null,ac:{h:[],m:[],t:[]},on:[],mo:0,sec:[],adim:'h',kn:0,yan:[],denge:0,sinav:null,rot:null});
-let S=BOS(), kayit={}, ses=false;
+let S=BOS(), kayit={};
 try{kayit=JSON.parse(localStorage.getItem('gastrovaka1')||'{}')||{}}catch{}
 const sakla=()=>{try{localStorage.setItem('gastrovaka1',JSON.stringify(kayit))}catch{}};
 // Karne (js/karne.js): her deneme bu cihazda ayrıca saklanır, öğrenci karne dosyasını indirip hocasına gönderir.
@@ -28,8 +28,7 @@ function tohum(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0
 const karistir=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const hal=d=>d>=75?['Dengeli','#7fe0b8']:d>=50?['İzlem gerekiyor','#f2c744']:d>=25?['Kritik','#ff9a5c']:['Kötüleşiyor','#ff6b62'];
 const dengeOynat=n=>S.denge=Math.max(5,Math.min(100,S.denge+n));
-const trSes=()=>self.speechSynthesis?.getVoices().find(v=>v.lang.startsWith('tr'));
-function soyle(t){const p=$('#soz');p.hidden=!t;p.textContent=t||'';if(ses&&t&&trSes()){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.voice=trSes();speechSynthesis.speak(u)}}
+function soyle(t){const p=$('#soz');p.hidden=!t;p.textContent=t||'';SES.soyle(S.id?vk():null,t)}
 const alt=`<footer class="kucuk"><p>Eğitim amaçlıdır. Hastalar kurgudur; içerik uzman denetiminden geçmemiştir ve klinik kararın yerini tutmaz.</p><p>© 2026 Prof. Dr. Remzi Adnan Akdoğan, RTEÜ Tıp Fakültesi Gastroenteroloji Bilim Dalı. Tüm hakları saklıdır. İçerik ve yazılım izinsiz kopyalanamaz, çoğaltılamaz ve dağıtılamaz.</p></footer>`;
 const anaD='<button data-e="ev">Ana ekran</button>';
 
@@ -75,15 +74,9 @@ const ikon=d=>`<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true
 function temaUygula(t){const r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme}
 let TEMA=oku('gastrocase-tema','oto');temaUygula(TEMA);
 // Müzik: telifsiz, tarayıcıda üretilen yumuşak bir arka plan sesi (varsayılan kapalı).
-const Muzik={c:null,ana:null,z:null,n:0,acik:false,ses:oku('gastrocase-ses',.35),
- baslat(){if(this.acik)return;const A=self.AudioContext||self.webkitAudioContext;if(!A)return;this.c=this.c||new A();this.c.resume?.();
-  this.ana=this.c.createGain();this.ana.gain.value=this.ses*.25;const f=this.c.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;this.ana.connect(f);f.connect(this.c.destination);
-  this.acik=true;this.n=0;const ak=[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,207.7,246.9]];
-  const nota=(fr,t0,sure,tur,v)=>{const o=this.c.createOscillator(),g=this.c.createGain();o.type=tur;o.frequency.value=fr;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+sure*.3);g.gain.linearRampToValueAtTime(0,t0+sure);o.connect(g);g.connect(this.ana);o.start(t0);o.stop(t0+sure+.05)};
-  const adim=()=>{if(!this.acik)return;const t=this.c.currentTime+.05,a=ak[this.n++%4];a.forEach(fr=>nota(fr,t,4.4,'sine',.18));a.concat(a.map(x=>x*2)).forEach((fr,i)=>nota(fr*2,t+i*.66,.6,'triangle',.05))};
-  adim();this.z=setInterval(adim,4000)},
- durdur(){this.acik=false;clearInterval(this.z);if(this.ana){const a=this.ana;a.gain.linearRampToValueAtTime(0,this.c.currentTime+.4);setTimeout(()=>a.disconnect(),600)}},
- ayarla(v){this.ses=v;yazK('gastrocase-ses',v);if(this.ana)this.ana.gain.value=v*.25}};
+// Ses ve müzik tercihleri (ses.js); ikisi de açık başlar
+Muzik.ses=oku('gastrocase-ses',.35);Muzik.ister=oku('gastrocase-muzik',true);SES.acik=oku('gastrocase-hasta-ses',true);
+const sesDug=()=>`<span class="sesd"><button data-e="ses" aria-pressed="${SES.acik}" aria-label="Hasta sesi" title="Hasta sesi: ${SES.acik?'açık':'kapalı'}">${cz('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/>'+(SES.acik?'<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>':'<path d="M16 9.500l5 5M21 9.500l-5 5"/>'))}</button><button data-e="muzik" aria-pressed="${Muzik.acik}" aria-label="Müzik" title="Müzik: ${Muzik.acik?'açık':'kapalı'}">${cz('<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>'+(Muzik.acik?'':'<path d="M3 3l18 18"/>'))}</button></span>`;
 // CSV (Excel için ; ayırıcı) ve dosya indirme
 const csvH=v=>{let x=String(v??'');if(/^[=+\-@\t\r]/.test(x))x="'"+x;return/[;"\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
 const csv=L=>'\ufeff'+L.map(r=>r.map(csvH).join(';')).join('\r\n');
@@ -176,7 +169,7 @@ yonetim(){const y=oku(YON,{k:[],i:[]}),rs=ROT.map(r=>r[1]);
 ev(){const p=toplam(),i=RUTBE.findLastIndex(r=>p>=r[0]),n=RUTBE[i+1];
  return`<div class="profil"><span>${ROLAD[PROF?.rol||'misafir']}${PROF?.ad?': <b>'+esc(PROF.ad)+'</b>':''}</span>${PROF?.rol==='uzman'?`<button data-e="incele">İncelemelerim (${oku(INC,[]).length})</button>`:''}${PROF?.rol==='yonetici'?'<button data-e="yonetim">Yönetici paneli</button>':''}<button data-e="cikis">Giriş ekranı</button></div><div class="kunye">${rozet(i)}<div><p class="kucuk">Rütbeniz</p><h2>${RUTBE[i][1]}</h2><p><b>${p}</b> puan, <b>${cozulen(VAKA)}</b>/${VAKA.length} vaka</p><div class="olc"><i style="width:${n?100*(p-RUTBE[i][0])/(n[0]-RUTBE[i][0]):100}%"></i></div><p class="kucuk">${n?`${n[1]} düzeyine ${n[0]-p} puan kaldı.`:'En üst rütbedesiniz.'} İlerleme yalnız bu tarayıcıda saklanır.</p></div></div>
  <h3>Rotasyonunuzu seçin</h3><div class="rot">${ROT.map(r=>{const l=VAKA.filter(v=>v.rot===r[0]),c=cozulen(l);return`<button data-e="rot" data-i="${r[0]}"><span class="sim">${cz(SIM[r[0]]||'')}</span><span><b>${r[1]}</b><small>${r[2]}</small></span><span class="iler"><em>${c}/${l.length}</em><span class="olc"><i style="width:${100*c/l.length}%"></i></span></span></button>`}).join('')}</div>
- <div class="sira"><button class="ana" data-e="karma">Karma tur: sıradaki hasta</button>${trSes()?`<button data-e="ses" aria-pressed="${ses}">Hasta sesi: ${ses?'açık':'kapalı'}</button>`:''}</div>
+ <div class="sira"><button class="ana" data-e="karma">Karma tur: sıradaki hasta</button>${sesDug()}</div>
  <h3>Çalışma araçları</h3><div class="arac">${ARAC.map(([k,a,d])=>`<button data-e="${k}">${cz(SIM[k])}<span><b>${a}</b><small>${d}</small></span></button>`).join('')}</div>${alt}`},
 rot(){const l=VAKA.filter(v=>v.rot===S.rot),r=ROT.find(x=>x[0]===S.rot);return`<div>${anaD}</div><h2>${r[1]}</h2><p>${r[2]}</p>${vakaListe(l)}<h3>Altın kurallar</h3><ul>${KURAL[S.rot].map(x=>`<li>${x}</li>`).join('')}</ul>${alt}`},
 arsiv:()=>`<div>${anaD}</div><h2>Vaka arşivi</h2><input id="ara" type="search" placeholder="Yakınma, rotasyon veya hasta adı" aria-label="Vaka ara"><div id="sonuc">${vakaListe(VAKA)}</div>`,
@@ -202,7 +195,7 @@ defter(){const o=oku(S_K,{}),t=TUMSORU.filter(q=>o[q.a]),yn=t.filter(q=>!o[q.a][
 sinav(){const s=S.sinav;if(s.n>=s.q.length){const d=s.y.filter(y=>y.ok).length;return`<div>${anaD}</div><h2>${s.banka?'Soru bankası: sonuç':'Sınav bitti'}</h2><p class="puan">${d}/${s.q.length}</p><p>${d>=.8*s.q.length?'Çok iyi. Yanlış yaptığınız rotasyona bir vaka daha ekleyin.':'Yanlışlarınızın geçtiği vakaları baştan çözün:'}</p>${sinavDokum(s)}${vakaListe([...new Set(s.q.filter((_,i)=>!s.y[i].ok).map(q=>q[0]))].map(i=>VAKA.find(v=>v.id===i)))}<div class="sira">${s.banka?'<button class="ana" data-e="banka">Yeni sorular seç</button><button data-e="defter">Gelişim defteri</button>':'<button class="ana" data-e="sinav">Yeni sınav</button>'}</div>`}
  const[id,ki]=s.q[s.n],v=VAKA.find(x=>x.id===id),y=s.y[s.n];return`<div class="ust">${anaD}<b>Soru ${s.n+1}/${s.q.length}</b></div><p class="kucuk">${rotAd(v.rot)}. ${v.yas} yaş, ${v.cins==='K'?'kadın':'erkek'}. ${v.tani}.</p>${soruHtml(v.k[ki],y,'s')}<div class="sira">${y?'<button class="ana" data-e="sinavileri">Devam</button>':''}${s.banka&&s.y.length?'<button data-e="sinavbitir">Bitir ve sonucu gör</button>':''}</div>`},
 vaka(){const v=vk(),ai=ADIM.findIndex(a=>a[0]===S.adim);
- const bas=`<div class="ust"><button data-e="ev">Vakadan çık</button><span class="kucuk">${rotAd(v.rot)}</span></div><div class="adim">${ADIM.map((a,i)=>`<span class="${i<=ai?'on':''}" ${i===ai?'aria-current="step"':''}>${a[1]}</span>`).join('')}</div>`;
+ const bas=`<div class="ust"><button data-e="ev">Vakadan çık</button><span class="kucuk">${rotAd(v.rot)}</span>${sesDug()}</div><div class="adim">${ADIM.map((a,i)=>`<span class="${i<=ai?'on':''}" ${i===ai?'aria-current="step"':''}>${a[1]}</span>`).join('')}</div>`;
  const ileri=(t)=>`<div><button class="ana" data-e="ileri">${t}</button></div>`;
  if(S.adim==='h')return bas+`<h2>${v.ad}, ${v.yas}</h2><p>Sorularınızı seçin. Kilit soruları atlamak puan kaybettirir, ilgisiz her soru 1 puan götürür.</p><div class="liste">${v.h.map((x,i)=>S.ac.h.includes(i)?`<button class="acik" disabled><b>${x[0]}</b><span>${x[1]}</span></button>`:`<button data-e="ac" data-i="${i}">${x[0]}</button>`).join('')}</div>${ileri('Muayeneye geç')}`;
  if(S.adim==='m'){const L=MUAYENE.plan(v).L,n=S.on.length,kalan=L.filter(l=>!S.ac.m.includes(l.k)).length;
@@ -251,11 +244,11 @@ const E={
  banka:()=>git('banka',{bf:S.bf||BF()}),bsuz(i){const[k,d]=i.split(':');S.bf={...S.bf,[k]:k==='say'?+d:d};ciz();pano.querySelector(`[data-i="${i}"]`)?.focus({preventScroll:true})},
  bbasla(){bankaAc(S.bf)},bzayif:i=>git('banka',{bf:{...BF(),rot:i,dur:'hepsi'}}),btekrar(){bankaAc({...BF(),dur:'yanlis',say:20})},
  sinavbitir(){const s=S.sinav;s.q=s.q.slice(0,s.y.length);s.n=s.q.length-1;E.sinavileri()},
- ses(){ses=!ses;ciz()},
+ ses(){SES.acik=!SES.acik;yazK('gastrocase-hasta-ses',SES.acik);if(SES.acik){if(S.g==='vaka'&&!$('#soz').hidden)SES.soyle(vk(),$('#soz').textContent)}else SES.sus();ciz()},
  kapi:()=>git('giris'),misafir(){PROF={rol:'misafir'};yazK('gastrocase-profil',PROF);git('ev')},devam:()=>git(PROF?.rol==='yonetici'&&localStorage.getItem('gastrocase-pin')?'giris':'ev',PROF?.rol==='yonetici'&&localStorage.getItem('gastrocase-pin')?{form:'yonetici'}:{}),
  rol(i){S.form=S.form===i?null:i;ciz();pano.querySelector('.rolform input')?.focus()},formkapat(){S.form=null;ciz()},cikis:()=>git('giris'),
  tema(i){TEMA=i;yazK('gastrocase-tema',i);temaUygula(i);ciz()},
- muzik(){Muzik.acik?Muzik.durdur():Muzik.baslat();ciz()},
+ muzik(){Muzik.acik?Muzik.durdur():Muzik.baslat();yazK('gastrocase-muzik',Muzik.acik);ciz()},
  yukle(){const b=document.querySelector('[data-yukle="ac"]');if(b){b.click();return}const p=$('#yukleIpucu');p.hidden=false;p.textContent=self.GVUygulama?.ios?'Safari’de Paylaş simgesine, sonra “Ana Ekrana Ekle”ye dokunun.':'Tarayıcı menüsünde “Uygulamayı yükle” ya da “Ana ekrana ekle”yi seçin.'},
  incele:()=>git('incele'),yonetim:()=>git('yonetim'),
  intur(i){S.intur=i;S.inmetin=$('#inMetin')?.value||'';S.inok=0;ciz();$('.incele-kutu')?.scrollIntoView({block:'nearest'})},
@@ -293,7 +286,7 @@ pano.addEventListener('submit',e=>{if(e.target.closest('.rolform'))return;e.prev
  const n=/^\d{1,3}(\.\d{3})+$/.test(d)?+d.replace(/\./g,''):/^\d+([.,]\d+)?$/.test(d)?+d.replace(',','.'):NaN;
  if(!isFinite(n)){$('#dozuyari').textContent='Yalnızca sayı yazın, örneğin 0,5 ya da 100.';return}
  const k=S.g==='sinav'?aktifSinav():vk().k[S.kn];yanitla({d,ok:n>=k.doz[0]-1e-9&&n<=k.doz[1]+1e-9})});
-pano.addEventListener('input',e=>{if(e.target.id==='kara'||e.target.id==='krot'){$('#kliste').innerHTML=kitapListe($('#kara').value,$('#krot').value);return}if(e.target.id==='dNot'){yazK(N_K,e.target.value);$('#dNotDurum').textContent='Kaydedildi.';return}if(e.target.id==='ses'){Muzik.ayarla(+e.target.value);return}if(e.target.id==='inMetin'){S.inmetin=e.target.value;return}if(e.target.id!=='ara')return;const q=e.target.value.toLocaleLowerCase('tr');$('#sonuc').innerHTML=vakaListe(VAKA.filter(v=>[v.ad,v.sik,rotAd(v.rot)].join(' ').toLocaleLowerCase('tr').includes(q)))});
+pano.addEventListener('input',e=>{if(e.target.id==='kara'||e.target.id==='krot'){$('#kliste').innerHTML=kitapListe($('#kara').value,$('#krot').value);return}if(e.target.id==='dNot'){yazK(N_K,e.target.value);$('#dNotDurum').textContent='Kaydedildi.';return}if(e.target.id==='ses'){Muzik.ayarla(+e.target.value);yazK('gastrocase-ses',Muzik.ses);return}if(e.target.id==='inMetin'){S.inmetin=e.target.value;return}if(e.target.id!=='ara')return;const q=e.target.value.toLocaleLowerCase('tr');$('#sonuc').innerHTML=vakaListe(VAKA.filter(v=>[v.ad,v.sik,rotAd(v.rot)].join(' ').toLocaleLowerCase('tr').includes(q)))});
 pano.addEventListener('change',async e=>{if(e.target.id!=='yDosya')return;const y=oku(YON,{k:[],i:[]});let nk=0,ni=0,hata=0;
  for(const f of e.target.files){try{const R=csvOku(await f.text()),bas=(R[0]||[])[0]||'',kv=k=>(R.find(r=>r[0]===k)||[])[1]||'';
   if(bas==='GastroCase karnesi'){const ri=R.findIndex(r=>r[0]==='Rotasyon'),rot={};if(ri>=0)for(let j=ri+1;j<R.length&&R[j][0];j++)rot[R[j][0]]=R[j][3]||'';
@@ -301,7 +294,6 @@ pano.addEventListener('change',async e=>{if(e.target.id!=='yDosya')return;const 
   else if(bas==='GastroCase uzman incelemesi'){const ad=kv('Uzman'),hi=R.findIndex(r=>r[0]==='Tarih'&&r[1]==='Tür');if(hi>=0)for(const r of R.slice(hi+1))if(r[0]&&!y.i.some(x=>x.ad===ad&&x.tarih===r[0]&&x.vaka===r[3]&&x.metin===r[5])){y.i.push({ad,tarih:r[0],tur:r[1],vaka:r[3],rot:r[4],metin:r[5]});ni++}}
   else hata++}catch{hata++}}
  y.k.sort((a,b)=>String(a.ad).localeCompare(String(b.ad),'tr'));yazK(YON,y);ciz();$('#yDurum').textContent=`${nk} karne, ${ni} uzman notu eklendi.${hata?` ${hata} dosya tanınmadı (yalnız GastroCase karne ve inceleme dosyaları).`:''}`});
-self.speechSynthesis?.addEventListener?.('voiceschanged',()=>{if(S.g==='ev')ciz()});
 const hot=self.claude?.hot;hot?.snapshot?.(()=>S);
 // Açılış ekranı beklemeden çizilir; kayıtlı durum gelirse ve kullanıcı henüz ilerlemediyse geri yüklenir.
 const ac=d=>{if(d?.g&&d.g!=='tanitim'&&(S.g==='tanitim'||S.g==='giris')){S={...BOS(),...d};ciz()}};
