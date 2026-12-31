@@ -27,3 +27,10 @@
 .rolform textarea{width:100%;border:1px solid var(--cizgi);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink);font:inherit}
 @media(max-width:860px){.arac{grid-template-columns:repeat(2,minmax(0,1fr))}.arac button{grid-template-columns:1fr;gap:6px;align-content:start}}
 #pano div>h3+.liste,#pano div>h3+.sira{margin-block-start:10px}
+/* Çizim karakterler (hasta.js) */
+#kisiler{position:absolute;inset:0;overflow:hidden;pointer-events:none}.kisi{position:absolute;display:block;overflow:visible}.kisi.hasta{height:min(76vh,58vw);bottom:-2vh;left:2vw;animation:kisiGel .5s cubic-bezier(.2,.8,.3,1)}
+.kisi.hekim{height:min(90vh,48vw);bottom:-10vh;right:19vw}.kisi.misafir{height:min(78vh,42vw);bottom:-10vh;right:-5vw;transform:scaleX(-1)}body.tanitim::before{background:linear-gradient(90deg,#33091ff5 18%,#33091fb0 42%,#33091f00 58%)}
+@keyframes kisiGel{from{transform:translateY(12%);opacity:0}}@keyframes nefes{50%{transform:scale(1.006,1.012)}}@keyframes konus{50%{transform:rotate(1.6deg) translateY(5px)}}
+.nefes{transform-origin:400px 1150px;animation:nefes 4s ease-in-out infinite}.bas{transform-origin:400px 480px}.konus .hasta .bas{animation:konus .55s ease-in-out infinite}
+@media(max-width:860px){.kisi.hasta{height:36vh;bottom:-7vh;left:3vw}.kisi.hekim{height:60vh;bottom:auto;top:10vh;right:auto;left:-20vw}.kisi.misafir{height:52vh;top:17vh;bottom:auto;right:-26vw}body.tanitim::before{background:linear-gradient(0deg,#33091f 47%,#33091f00 60%)}}
+@media(prefers-reduced-motion:reduce){.kisi,.kisi *{animation:none!important}}

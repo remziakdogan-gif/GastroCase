@@ -162,7 +162,8 @@ const TENLER=['#f0c4a4','#e8b08e','#dba07c','#c98d68','#b77a55'],SACLAR=['#2a1a1
 const hs=t=>{let h=7;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 let P={agri:0,kusma:0,ter:0,konus:0};
 function uygula(){G=self.GV||G;const v=G.v,giris=G.g==='tanitim',asitli=v&&(v.asit||ASIT.has(v.id));
- for(const p of kisi)p.visible=!!v||giris;for(const p of yardim)p.visible=giris;
+ // İnsan figürleri çizimdir (hasta.js); 3B sahne yalnız odayı gösterir
+ for(const p of kisi)p.visible=false;for(const p of yardim)p.visible=false;yat.visible=!v&&!giris;
  const h=hs(v?.id||'tanitim'),yas=v?.yas||50,kadin=v?.cins==='K',yasli=yas>=62;
  const taban=new T.Color(TENLER[h%5]);ten.color.copy(taban);
  sac.color.set(yasli?(h%3?'#d6d0cf':'#a9a2a0'):SACLAR[(h>>3)%5]);kasM.color.copy(sac.color).multiplyScalar(yasli?.8:1);irisM.color.set(IRIS[(h>>5)%5]);
