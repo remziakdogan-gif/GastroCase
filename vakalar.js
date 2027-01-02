@@ -3,7 +3,7 @@
 const ROT = [
  ['nobet','Nöbet','Kanama, şok, ilk saat kararları'],
  ['servis','Servis','Yatan hastanın günlük izlemi'],
- ['kons','Konsültasyon','Diğer kliniklerin soruları'],
+ ['kons','Bir konsültasyonum var','Diğer kliniklerin soruları, yatan hastada sistemik hastalıklar'],
  ['pol','Genel poliklinik','Dispepsi, anemi, malabsorpsiyon'],
  ['endo','Endoskopi ünitesi','İşlem öncesi, sırası, sonrası'],
  ['hep','Hepatoloji polikliniği','Kronik karaciğer hastalığı'],
