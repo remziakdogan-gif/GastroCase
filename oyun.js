@@ -54,6 +54,7 @@ const SIM={
  pb:'<path d="M9 3c0 3-4 4-4 8a4 4 0 0 0 8 0c0-3-2-3.500-2-5M11 6c3 0 5 2 5 6v9M16 16c2 0 3.500-.5 5-2"/>',
  kyb:'<path d="M3 4h18v13H3zM8 21h8M12 17v4M6 11h3l1.500-3.500 3 6L15 11h3"/>',
  tx:'<path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4M12 9v6M9 12h6"/>',
+ yhk:'<path d="M2 7v12M2 16h20v3M22 16v-2a3 3 0 0 0-3-3h-8v5"/><circle cx="6.500" cy="12" r="2"/><path d="M14 3h7v5h-4l-2 2V8h-1z"/>',
  banka:'<path d="M4 5h12v14H4zM8 19v2h12V8h-4"/><path d="M8 9.500a2 2 0 1 1 2.700 1.900c-.5.200-.7.600-.7 1.100M10 15.500v.01"/>',
  sinav:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9 2h6M12 2v3"/>',
  arsiv:'<path d="M3 5h18v4H3zM5 9v11h14V9M10 13h4"/>',

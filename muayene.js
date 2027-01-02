@@ -93,7 +93,7 @@ const RT={
  ronkus:['solunum','Ekspiryum uzamış; iki akciğerde ekspiryum sonunda yaygın ronküs.','Obstrüktif akciğer hastalığı kuşkusu. Sigara, öksürük ve nefes darlığı sorgulanır; bronkodilatörlü spirometri istenir.','Ral ve ronküs duyulmuyor.'],
  ksantelazma:['goz','İki üst göz kapağının iç köşesinde sarı, yumuşak, hafif kabarık plaklar.','Ksantelazma. Lipid profili ve kardiyovasküler risk değerlendirilir; hastaların bir bölümünde lipidler normaldir.']
 };
-const RV={crctarama:'melanom',makrolipaz:'bazal',gerdtipik:'akantozis',mezalazintekdoz:'tiroid',divert:'tiroid',carnett:'tiroid',mikro:'ufurum',fekalinkontinans:'ufurum',kronikp:'lokoplaki',lipom:'lokoplaki',olgim:'prostat',hpylori:'testis',gilbert:'testis',kesepolip:'tremor',serozkist:'tremor',hcv:'ronkus',lpr:'ksantelazma',schatzki:'ksantelazma'};
+const RV={crctarama:'melanom',makrolipaz:'bazal',gerdtipik:'akantozis',mezalazintekdoz:'tiroid',divert:'tiroid',carnett:'tiroid',mikro:'ufurum',fekalinkontinans:'ufurum',kronikp:'lokoplaki',lipom:'lokoplaki',olgim:'prostat',hpylori:'testis',gilbert:'testis',kesepolip:'tremor',serozkist:'tremor',hcv:'ronkus',lpr:'ksantelazma',schatzki:'ksantelazma',yhkileus:'tiroid',yhkdemir:'lokoplaki'};
 const rast=v=>{const x=RT[RV[v.id]];return x?{k:x[0],bulgu:x[1],anlam:x[2],cel:x[3]}:null};
 const YOK='Bu vakada bu sistem için ayrı bir bulgu kaydedilmemiş.';
 const bel=new Map();
